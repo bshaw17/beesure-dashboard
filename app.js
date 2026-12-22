@@ -36,7 +36,15 @@ let pal='navy';try{viewAs=localStorage.getItem('bs-view')||'all';pal=localStorag
 if(!PALS[pal])pal='navy';applyPal(pal);
 
 const route=()=>(location.hash||'#home').slice(1);
+const serial=v=>{const t=String(v||'');if(!/^\d{5}(\.\d+)?$/.test(t))return t;return new Date(Date.UTC(1899,11,30)+Math.floor(+t)*86400000).toISOString().slice(0,10)};
+function normDates(){
+  const fix=(o,ks)=>ks.forEach(k=>{if(o&&o[k]!==undefined)o[k]=serial(o[k])});
+  S.clients.forEach(c=>{fix(c,['nextDate','touched']);(c.deliverables||[]).forEach(d=>fix(d,['due','doneOn']));(c.notes||[]).forEach(n=>fix(n,['date']));(c.feedback||[]).forEach(f=>fix(f,['date']))});
+  S.contacts.forEach(c=>{fix(c,['last']);(c.highlights||[]).forEach(h=>fix(h,['date']))});
+  S.tasks.forEach(t=>fix(t,['date','doneOn']));S.progress.forEach(p=>fix(p,['date']));S.budget.forEach(b=>fix(b,['date']));
+}
 function render(){
+  normDates();
   const r=route();
   document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+r||(r.startsWith('c-')&&a.getAttribute('href')===(S.clients.find(x=>x.id===r.slice(2))&&isPartner(S.clients.find(x=>x.id===r.slice(2)))&&!isClientSide(S.clients.find(x=>x.id===r.slice(2)))?'#partners':'#clients'))));
   const m=$('#view');const names={home:'Home',planner:'Planner',strategy:'Strategic plan',proposals:'Proposal library',contacts:'Contacts',partners:'Partners',clients:'Clients',clients:'Clients & partners',leads:'Leads',services:'Services',budget:'Budget',goals:'Purpose & goals',team:'Team',style:'Look & feel'};
