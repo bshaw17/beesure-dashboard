@@ -251,15 +251,17 @@ function strategy(){
   const fs=S.folders.slice().sort((a,b)=>(a.order||99)-(b.order||99));
   const f=fs.find(x=>x.id===folderOpen);
   if(!f){$('#docHost').hidden=true;
-    return `<h1>Strategic plan</h1><p class="mute">Your 2027 strategy and its working documents, organized in folders. Open a folder, then a document to open it in Claude.</p>
+    return `<h1>Strategic plan</h1><p class="mute">Your 2027 strategy, marketing and working documents, organized in folders. Open a folder, then a document.</p>
     <div class="grid sec">${fs.map(x=>`<button class="card" data-folder="${esc(x.id)}" style="height:auto;text-align:start;border-radius:22px;padding:22px;color:var(--ink)"><svg viewBox="0 0 48 40" width="48" height="40" aria-hidden="true"><path d="M2 8a4 4 0 0 1 4-4h12l5 5h19a4 4 0 0 1 4 4v21a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4z" fill="#C6A463"/><path d="M2 14h44v20a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4z" fill="#E3C27E"/><rect x="6" y="18" width="14" height="3" rx="1.5" fill="#C8102E"/></svg><h3 style="margin-top:10px">${esc(x.name)}</h3><span class="mute">${(x.docs||[]).length} document${(x.docs||[]).length===1?'':'s'}${x.note?' · '+esc(x.note):''}</span></button>`).join('')||'<p class="mute">No folders yet.</p>'}</div>
     ${admin?`<form class="add card sec" id="fFolder"><input name="name" placeholder="New folder name" required><input name="note" placeholder="Short description"><button class="pri">Create folder</button></form>`:''}`;}
   const docs=f.docs||[];
   return `<p><button data-folder="">← All folders</button></p><h1>${esc(f.name)}</h1>${f.note?`<p class="mute">${esc(f.note)}</p>`:''}
-  <div class="grid sec">${docs.map((d,i)=>`<button class="card ${docShown===d.link?'lead':''}" data-doc="${i}" style="height:auto;text-align:start;border-radius:20px;padding:18px;color:var(--ink)"><h3>${esc(d.title)}</h3><span class="mute">${esc(d.kind||'Document')}${docShown===d.link?' · open in Claude':' · open in Claude'}</span></button>`).join('')||'<p class="mute">This folder is empty.</p>'}</div>
-  ${admin?`<form class="add card sec" id="fDoc"><input name="title" placeholder="Document title" required><input name="link" placeholder="claude.ai artifact link" required><input name="kind" placeholder="Type (doc, deck, design)"><button class="pri">Add to folder</button></form>`:''}`;
+  <div class="grid sec">${docs.map((d,i)=>`<button class="card ${docShown===d.link?'lead':''}" data-doc="${i}" style="height:auto;text-align:start;border-radius:20px;padding:18px;color:var(--ink)"><h3>${esc(d.title)}</h3><span class="mute">${esc(d.kind||'Document')}${docHost(d.link)?' · open in '+docHost(d.link):''}</span></button>`).join('')||'<p class="mute">This folder is empty.</p>'}</div>
+  ${admin?`<form class="add card sec" id="fDoc"><input name="title" placeholder="Document title" required><input name="link" placeholder="Claude, Google Drive or Gmail link" required><input name="kind" placeholder="Type (doc, deck, design)"><button class="pri">Add to folder</button></form>`:''}`;
 }
-function showDoc(d){if(/^https:\/\/claude\.ai\//.test(d.link))window.open(d.link,'_blank','noopener')}
+const DOCHOSTS={'claude.ai':'Claude','drive.google.com':'Google Drive','docs.google.com':'Google Drive','mail.google.com':'Gmail'};
+const docHost=l=>{try{const u=new URL(l);return u.protocol==='https:'?DOCHOSTS[u.hostname]||'':''}catch(e){return ''}};
+function showDoc(d){if(docHost(d.link))window.open(d.link,'_blank','noopener');else flash('This link can\'t be opened from BeeSure.')}
 /* ---------- Ask BeeSure in Claude ---------- */
 const srcLinks=list=>(list||[]).filter(x=>/^https?:\/\//.test(x.url||'')).map(x=>`<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.title||x.url)}</a>`).join('');
 function aiCard(){
@@ -307,7 +309,7 @@ function bindForms(){
   on('#fStaff',v=>put('staff/'+uid(),v));
   on('#fFolder',v=>put('folders/'+uid(),{...v,order:(S.folders.length+1),docs:[]}));
   const fo=S.folders.find(x=>x.id===folderOpen);
-  on('#fDoc',v=>{if(!/^https:\/\/claude\.ai\//.test(v.link)){flash('Use a claude.ai artifact link.');return}if(fo)patch('folders/'+fo.id,{docs:[...(fo.docs||[]),v]})});
+  on('#fDoc',v=>{if(!docHost(v.link)){flash('Use a Claude, Google Drive or Gmail link.');return}if(fo)patch('folders/'+fo.id,{docs:[...(fo.docs||[]),v]})});
 
   const c=currentClient;
   if(c){
