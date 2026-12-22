@@ -1,4 +1,4 @@
-{
+
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const money=n=>'$'+Math.round(+n||0).toLocaleString();
@@ -26,8 +26,9 @@ const PIE=['var(--acc)','var(--gold)','#7d5ba6','#4f6d8f','#c9a0a8','#8a8f6a','#
 
 const PALS={navy:{name:'Navy & brass',c:['#0A1F44','#A8864A','#F6F2EA']},hunter:{name:'Hunter & cream',c:['#1F3A2E','#C6A463','#F6F2EA']},burgundy:{name:'Burgundy & ivory',c:['#4A1420','#D9B77A','#F6F2EA']},charcoal:{name:'Charcoal & gold',c:['#24262B','#C6A463','#F4F2EE']}};
 function applyPal(k){if(k==='navy')delete document.documentElement.dataset.pal;else document.documentElement.dataset.pal=k}
-let db=null,user=null,cal=null,me=null,admin=false;
-let sample=null,lim=null,aiFiles=[],aiCtl=null,aiState={q:'',text:'',sources:[],status:'',busy:false},folderOpen=null,docShown=null,embedApi=null,embedHandle=null;
+let signedIn=false,admin=true,cal=null,me='';
+const CFG=window.BEESURE||{};
+let folderOpen=null,docShown=null,embedApi=null,embedHandle=null;
 const S={contacts:[],folders:[],clients:[],tasks:[],progress:[],budget:[],goals:[],services:[],staff:[],settings:{},events:[],calErr:''};
 const loaded=new Set();
 let viewAs='all',clientTab='overview',currentClient=null,leadFilter='all';
@@ -36,18 +37,18 @@ if(!PALS[pal])pal='navy';applyPal(pal);
 
 const route=()=>(location.hash||'#home').slice(1);
 function render(){
-  const qi=document.getElementById('aiQ');if(qi)aiState.q=qi.value;
   const r=route();
   document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+r||(r.startsWith('c-')&&a.getAttribute('href')===(S.clients.find(x=>x.id===r.slice(2))&&isPartner(S.clients.find(x=>x.id===r.slice(2)))&&!isClientSide(S.clients.find(x=>x.id===r.slice(2)))?'#partners':'#clients'))));
   const m=$('#view');const names={home:'Home',planner:'Planner',strategy:'Strategic plan',proposals:'Proposal library',contacts:'Contacts',partners:'Partners',clients:'Clients',clients:'Clients & partners',leads:'Leads',services:'Services',budget:'Budget',goals:'Purpose & goals',team:'Team',style:'Look & feel'};
   $('#crumb').textContent='Shaw Global Advisory · '+(r.startsWith('c-')?(currentClient?currentClient.name:'Firm profile'):(names[r]||'Home'));
   if(r!=='strategy'&&r!=='proposals')$('#docHost').hidden=true;
   let html='';
-  if(!db) html+=`<div class="banner">Shared data is offline in this view. Open BeeSure on claude.ai while signed in to see and save your data.</div>`;
+  if(!signedIn){m.innerHTML=signInView();return}
+  if(S.loadErr) html+=`<div class="banner">${esc(S.loadErr)}</div>`;
   const views={home,planner,strategy,proposals,contacts,partners,clients,leads,services,budget,goals,team,style};
   html+=r.startsWith('c-')?clientPage(r.slice(2)):(views[r]||home)();
   m.innerHTML='<div class="vh">'+html+'</div>';
-  if(r==='proposals'&&($('#docHost').hidden||docShown!==LIB.link))showDoc(LIB,true);
+
   bindForms();
 }
 const mine=t=>viewAs==='all'||(t.owner||'').toLowerCase()===viewAs.toLowerCase();
@@ -70,7 +71,7 @@ function home(){
   <div class="kpi"><b>${leadsOpen.length}</b><span>Open leads · ${money(pipe)} pipeline</span></div>
   <div class="kpi"><b>${S.clients.filter(c=>c.kind==='client'&&!['Won','Lost','Completed'].includes(c.stage)).length}</b><span>Active clients · ${S.clients.filter(c=>c.kind==='client'&&['Won','Completed'].includes(c.stage)).length} past</span></div>
   <div class="kpi"><b>${S.clients.filter(c=>c.kind==='partner').length}</b><span>Partners</span></div>
-  <div class="kpi"><b>${admin||!db?money(inc-exp):'—'}</b><span>Net this year</span></div>
+  <div class="kpi"><b>${admin?money(inc-exp):'—'}</b><span>Net this year</span></div>
   <div class="kpi"><b>${goalAvg}%</b><span>Average goal progress</span></div></div>
   <div class="grid">
   <div class="card"><div class="row between"><h3>Today on the calendar</h3><a href="#planner" class="mute">Month view</a></div>${calStatus()}<ul class="list">${ev.map(e=>`<li><span class="pill">${esc(e.time)}</span><span>${esc(e.title)}</span></li>`).join('')||'<li class="mute">No events today.</li>'}</ul></div>
@@ -83,7 +84,7 @@ const greet=()=>{const h=new Date().getHours();return h<12?'Good morning':h<17?'
 const taskLi=t=>`<li><input type="checkbox" class="chk" data-task="${esc(t.id)}" ${t.done?'checked':''} aria-label="Done"><span style="flex:1">${esc(t.title)}<br><span class="mute">${esc(fmtDate(t.date))}${t.owner?' · '+esc(t.owner):''}${t.project?' · '+esc(t.project):''}</span></span></li>`;
 const progLi=p=>`<li><span class="pill">${esc(p.who||'Team')}</span><span>${esc(p.text)}<br><span class="mute">${esc(fmtDate(p.date))}</span></span></li>`;
 const goalBar=g=>`<div style="margin-top:12px"><div class="row between"><span>${esc(g.title)}</span><span class="mute">${+g.pct||0}%</span></div><div class="bar"><i style="width:${Math.min(100,+g.pct||0)}%"></i></div></div>`;
-function calStatus(){if(S.calErr)return `<p class="note">${esc(S.calErr)}</p>`;if(!cal)return `<p class="note">Calendar connects when you open BeeSure on claude.ai with Google Calendar connected.</p>`;return ''}
+function calStatus(){return S.calErr?`<p class="note">${esc(S.calErr)}</p>`:''}
 
 let calMonth=new Date();calMonth.setDate(1);
 function planner(){
@@ -177,7 +178,7 @@ function services(){
 }
 
 function budget(){
-  if(db&&!admin)return `<h1>Budget</h1><p class="mute">The budget is visible to BeeBee and editors only.</p>`;
+  if(!admin)return `<h1>Budget</h1><p class="mute">The budget is visible to BeeBee and editors only.</p>`;
   const yr=String(new Date().getFullYear());const rows=S.budget.filter(b=>(b.date||'').startsWith(yr));
   const inc=rows.filter(b=>b.kind==='income').reduce((s,b)=>s+ +b.amount,0),ex=rows.filter(b=>b.kind==='expense');const exp=ex.reduce((s,b)=>s+ +b.amount,0);
   const plan=+S.settings.budgetPlan||0;
@@ -235,66 +236,32 @@ function proposals(){
   const parts=['Corporate data sheet','Capability blocks and win themes','Key personnel résumé','Past performance and PPQ','Technical and management approach','Price volume and basis of estimate','Compliance matrix','Reps, certs and FAR clauses','Bid/no-bid and submission checklists'];
   return `<h1>Proposal library</h1><p class="mute">Reusable, FAR-aligned proposal sections for SGA and any client. Start every bid with the compliance matrix, then pull and tailor from here.</p>
   <div class="kpis">${facts.map(([k,v])=>`<div class="kpi"><span>${k}</span><b style="font-size:22px;margin-top:8px;line-height:1.2">${v}</b></div>`).join('')}</div>
-  <div class="card"><h3>What's inside</h3><div class="row" style="margin-top:12px;gap:8px">${parts.map((p,i)=>`<span class="pill">${i+1}. ${p}</span>`).join('')}</div><p class="note">Edit the library below or open it full page; changes save to the document itself.</p></div>`;
+  <div class="card"><h3>What's inside</h3><div class="row" style="margin-top:12px;gap:8px">${parts.map((p,i)=>`<span class="pill">${i+1}. ${p}</span>`).join('')}</div><p style="margin:16px 0 0"><a class="pill" href="${LIB.link}" target="_blank" rel="noopener">Open the Federal Proposal Library</a></p><p class="note">Opens in Claude, where you and your agents can edit it.</p></div>`;
 }
 /* ---------- strategic plan ---------- */
 function strategy(){
   const fs=S.folders.slice().sort((a,b)=>(a.order||99)-(b.order||99));
   const f=fs.find(x=>x.id===folderOpen);
   if(!f){$('#docHost').hidden=true;
-    return `<h1>Strategic plan</h1><p class="mute">Your 2027 strategy and its working documents, organized in folders. Open a folder, then a document to read it here.</p>
+    return `<h1>Strategic plan</h1><p class="mute">Your 2027 strategy and its working documents, organized in folders. Open a folder, then a document to open it in Claude.</p>
     <div class="grid sec">${fs.map(x=>`<button class="card" data-folder="${esc(x.id)}" style="height:auto;text-align:start;border-radius:22px;padding:22px;color:var(--ink)"><svg viewBox="0 0 48 40" width="48" height="40" aria-hidden="true"><path d="M2 8a4 4 0 0 1 4-4h12l5 5h19a4 4 0 0 1 4 4v21a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4z" fill="#C6A463"/><path d="M2 14h44v20a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4z" fill="#E3C27E"/><rect x="6" y="18" width="14" height="3" rx="1.5" fill="#C8102E"/></svg><h3 style="margin-top:10px">${esc(x.name)}</h3><span class="mute">${(x.docs||[]).length} document${(x.docs||[]).length===1?'':'s'}${x.note?' · '+esc(x.note):''}</span></button>`).join('')||'<p class="mute">No folders yet.</p>'}</div>
-    ${admin||!db?`<form class="add card sec" id="fFolder"><input name="name" placeholder="New folder name" required><input name="note" placeholder="Short description"><button class="pri">Create folder</button></form>`:''}`;}
+    ${admin?`<form class="add card sec" id="fFolder"><input name="name" placeholder="New folder name" required><input name="note" placeholder="Short description"><button class="pri">Create folder</button></form>`:''}`;}
   const docs=f.docs||[];
   return `<p><button data-folder="">← All folders</button></p><h1>${esc(f.name)}</h1>${f.note?`<p class="mute">${esc(f.note)}</p>`:''}
-  <div class="grid sec">${docs.map((d,i)=>`<button class="card ${docShown===d.link?'lead':''}" data-doc="${i}" style="height:auto;text-align:start;border-radius:20px;padding:18px;color:var(--ink)"><h3>${esc(d.title)}</h3><span class="mute">${esc(d.kind||'Document')}${docShown===d.link?' · showing below':' · open here'}</span></button>`).join('')||'<p class="mute">This folder is empty.</p>'}</div>
-  ${admin||!db?`<form class="add card sec" id="fDoc"><input name="title" placeholder="Document title" required><input name="link" placeholder="claude.ai artifact link" required><input name="kind" placeholder="Type (doc, deck, design)"><button class="pri">Add to folder</button></form>`:''}`;
+  <div class="grid sec">${docs.map((d,i)=>`<button class="card ${docShown===d.link?'lead':''}" data-doc="${i}" style="height:auto;text-align:start;border-radius:20px;padding:18px;color:var(--ink)"><h3>${esc(d.title)}</h3><span class="mute">${esc(d.kind||'Document')}${docShown===d.link?' · open in Claude':' · open in Claude'}</span></button>`).join('')||'<p class="mute">This folder is empty.</p>'}</div>
+  ${admin?`<form class="add card sec" id="fDoc"><input name="title" placeholder="Document title" required><input name="link" placeholder="claude.ai artifact link" required><input name="kind" placeholder="Type (doc, deck, design)"><button class="pri">Add to folder</button></form>`:''}`;
 }
-async function showDoc(d,quiet){
-  const host=$('#docHost');docShown=d.link;host.hidden=false;
-  $('#docTitle').textContent=d.title;const safe=/^https:\/\/claude\.ai\//.test(d.link)?d.link:'#';
-  $('#docOpen').href=safe;$('#docFallback').href=safe;
-  try{embedApi=embedApi||await claude.use('embed')}catch(e){embedApi=null}
-  if(!embedApi?.render)return;
-  try{if(embedHandle){await embedHandle.update({server:'Artifacts',tool:'render_artifact',input:{slug:d.link},theme:'dark'})}
-  else embedHandle=await embedApi.render($('#docEmbed'),{server:'Artifacts',tool:'render_artifact',input:{slug:d.link},theme:'dark'})}catch(e){}
-  if(!quiet)host.scrollIntoView({behavior:'smooth',block:'start'});
-}
-
-/* ---------- Ask BeeSure (AI) ---------- */
-function aiCard(){
-  const a=aiState;
-  return `<section class="card ai"><h2>Ask BeeSure<span>.</span></h2><p class="mute" style="margin:4px 0 0">Research companies, agencies, markets and regulations from credible public sources. Press + to attach a file for BeeSure to read.</p>
-  <form id="fAI"><div class="aibar"><button type="button" class="plus" id="aiPlus" aria-label="Attach files">+</button><input type="file" id="aiFile" multiple hidden accept=".txt,.csv,.md,.json,.html,.tsv,image/png,image/jpeg,image/webp,image/gif"><input type="text" id="aiQ" placeholder="e.g. Who are the top small-business contractors at the FDIC?" value="${esc(a.q)}" aria-label="Ask BeeSure"><button class="pri go" ${a.busy?'disabled':''}>${a.busy?'Thinking…':'Ask'}</button>${a.busy?'<button type="button" id="aiStop" class="red">Stop</button>':''}</div></form>
-  <div class="chips">${aiFiles.map((f,i)=>`<span>${esc(f.name)}<button type="button" data-rmfile="${i}" aria-label="Remove ${esc(f.name)}">×</button></span>`).join('')}</div>
-  ${aiFiles.length?'<p class="note">Web search is off while a file is attached, so your file stays private. BeeSure answers from the file and what it already knows.</p>':''}
-  <div class="ans" id="aiAns">${esc(a.text||a.status)}</div><div class="srcs" id="aiSrc">${srcLinks(a.sources)}</div></section>`;
-}
+function showDoc(d){if(/^https:\/\/claude\.ai\//.test(d.link))window.open(d.link,'_blank','noopener')}
+/* ---------- Ask BeeSure in Claude ---------- */
 const srcLinks=list=>(list||[]).filter(x=>/^https?:\/\//.test(x.url||'')).map(x=>`<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.title||x.url)}</a>`).join('');
-async function getSample(){if(sample===null){try{sample=await claude.use('sample')}catch(e){sample=false}}if(!sample)return null;if(!lim){try{lim=await sample.limits()}catch(e){lim={}}}return sample}
-const errCopy=c=>({not_granted:'BeeSure needs your permission to use Claude. Allow it when asked, or reload and try again.',rate_limited:'Too many requests right now. Try again in a minute.',refused:'Claude declined that request. Try rephrasing it.',session_expired:'Please sign in to Claude again.',image_rejected:'That image could not be read. Try a different file.',sampling_disabled:'Claude is not available for this account.'}[c]||'Something went wrong. Try again.');
-async function askAI(q){
-  const sm=await getSample();
-  if(!sm){aiState={...aiState,status:'Ask BeeSure works when you open this dashboard on claude.ai.'};render();return}
-  const imgs=[],texts=[];
-  for(const f of aiFiles){if(/^image\//.test(f.type)){if(lim?.images)imgs.push(f)}else{try{texts.push(`--- File: ${f.name} ---\n`+(await f.text()).slice(0,60000))}catch(e){}}}
-  const web=!aiFiles.length&&!!lim?.webSearch;
-  const prompt=`You are BeeSure, the research assistant for Shaw Global Advisory (SGA), a woman-owned consulting firm serving federal, state and private clients in regulatory compliance, program management, proposal development and financial literacy.
-Answer the question below. ${web?'Search the web and rely only on publicly available information from credible sources: government (.gov) and regulator sites, courts, official company or agency sites, established news organizations, and academic or research institutions. Do not rely on blogs, forums or anonymous sites.':'Use the attached files'+(texts.length||imgs.length?'':' (none attached)')+' and well-established public knowledge. Say clearly when something should be checked against a current source.'}
-Rules: be accurate and say "I could not confirm" rather than guess. Keep it under 250 words. Plain text only: short paragraphs, or lines starting with "- ". End with one line starting "Why it matters for SGA:".
-Question: ${q}
-${texts.join('\n\n')}`;
-  aiCtl=new AbortController();aiState={q,text:'',sources:[],status:'Thinking…',busy:true};render();
-  try{
-    const res=await sm(prompt,{webSearch:web,images:imgs.length?imgs:undefined,signal:aiCtl.signal,cache:false,onText:({text})=>{aiState.text=text;const el=$('#aiAns');if(el)el.textContent=text}});
-    aiState={q,text:res.text,sources:res.sources||[],status:'',busy:false};
-  }catch(e){aiState={q,text:e.text||'',sources:[],status:e.code==='cancelled'?'Stopped.':errCopy(e.code),busy:false}}
-  render();
+function aiCard(){
+  const ex=['Add a deliverable for North South: pricing research, due Jan 5','Log my meeting notes with Tiffany and set a follow-up','Research FDIC small-business contracting opportunities and fact-check them','Move the capability statement to Done'];
+  return `<section class="card ai"><div class="row between"><h2>Ask BeeSure<span>.</span></h2><a class="pill" href="https://claude.ai/new" target="_blank" rel="noopener">Open Claude</a></div><p class="mute" style="margin:4px 0 0">Tell your BeeSure or Blossom agent in Claude what to do. They research with credible sources, fact-check, and write the results here. Updates appear within a minute.</p>
+  <div class="row" style="margin-top:12px;gap:8px">${ex.map(x=>`<button type="button" data-copy="${esc(x)}" style="min-height:36px;font-size:14px">${esc(x)}</button>`).join('')}</div><p class="note">Click an example to copy it, then paste it into Claude.</p></section>`;
 }
-
 /* ---------- search with double verification ---------- */
 let openContact=null,cFilter='All';
-let sQuery='',fact={state:'',answer:'',sources:[],checks:[]},factCtl=null;
+let sQuery='';
 function localHits(q){
   const t=q.toLowerCase(),has=v=>String(v||'').toLowerCase().includes(t),hits=[];
   S.clients.forEach(c=>{const where=has(c.name)?'name':has(c.contact)?'contact':has(c.summary)?'summary':(c.notes||[]).some(n=>has(n.text))?'meeting notes':(c.services||[]).some(has)?'services':'';if(where)hits.push({k:KIND[c.kind]||'Company',t:c.name,s:'Match in '+where,h:'#c-'+c.id})});
@@ -312,33 +279,11 @@ function drawSearch(){
   box.hidden=false;
   box.innerHTML=`<div class="row between"><h3>In your dashboard</h3><button type="button" id="sClose" aria-label="Close search" style="min-height:36px;padding:0 12px">×</button></div>
   <ul class="list">${hits.map(h=>`<li><span class="pill">${esc(h.k)}</span><a href="${esc(h.h)}" data-close="1" ${h.oc?`data-goc="${esc(h.oc)}"`:''} style="flex:1">${esc(h.t)}<br><span class="mute">${esc(h.s)}</span></a></li>`).join('')||'<li class="mute">No matches in your dashboard.</li>'}</ul>
-  <div style="margin-top:14px;border-top:1px solid var(--gold);padding-top:12px"><div class="row between"><h3>On the web, fact-checked</h3><button type="button" class="red" id="sWeb" ${fact.state==='first'||fact.state==='second'?'disabled':''}>Fact-check on the web</button></div>
-  <p class="note">Two separate passes: BeeSure finds the answer from credible sources, then checks each claim against at least two other sources. Don't include private client details in a web search.</p>
-  ${fact.state==='first'?'<p class="mute">Pass 1 of 2: finding the answer…</p>':''}${fact.state==='second'?'<p class="mute">Pass 2 of 2: verifying each claim…</p>':''}${fact.state==='error'?`<p class="mute">${esc(fact.error)}</p>`:''}
-  ${fact.answer?`<p style="white-space:pre-wrap;margin:10px 0">${esc(fact.answer)}</p><div class="srcs">${srcLinks(fact.sources)}</div>`:''}
-  ${fact.checks.length?`<h3 style="margin-top:12px">Verification</h3>${fact.checks.map(c=>`<div class="chkrow"><span class="pill ${vc(c.verdict)}">${esc(c.verdict||'Unverified')}</span> ${esc(c.claim)}${c.note?`<div class="note">${esc(c.note)}</div>`:''}<div class="srcs">${srcLinks(c.sources)}</div></div>`).join('')}`:''}</div>`;
-}
-async function factCheck(q){
-  const sm=await getSample();
-  if(!sm||!lim?.webSearch){fact={state:'error',error:'Web fact-checking works when you open this dashboard on claude.ai, on an account with web search.',answer:'',sources:[],checks:[]};drawSearch();return}
-  factCtl?.abort();factCtl=new AbortController();
-  fact={state:'first',answer:'',sources:[],checks:[]};drawSearch();
-  try{
-    const one=await sm.json(`Research this question using only credible public sources (government and regulator sites, courts, official organization sites, established news organizations, academic institutions). Question: ${q}
-Reply with only JSON: {"answer": "plain-text answer under 150 words", "claims": [{"claim": "one checkable factual statement from your answer", "url": "https source", "title": "source title"}]}. Give 2 to 5 claims.`,{webSearch:true,signal:factCtl.signal,cache:false});
-    const claims=(Array.isArray(one?.claims)?one.claims:[]).slice(0,5).map(c=>({claim:String(c.claim||''),url:String(c.url||''),title:String(c.title||'')})).filter(c=>c.claim);
-    fact={state:'second',answer:String(one?.answer||''),sources:claims.map(c=>({url:c.url,title:c.title})),checks:[]};drawSearch();
-    const two=await sm.json(`You are an independent fact-checker. For each claim below, search the web and confirm or refute it using at least two credible sources that are independent of each other and different from the source already given. Prefer primary sources (government, regulators, official records).
-Claims: ${JSON.stringify(claims)}
-Reply with only JSON: {"checks": [{"claim": "the claim", "verdict": "Verified" | "Partly verified" | "Disputed" | "Unverified", "note": "one sentence on what the sources say", "sources": [{"url": "https link", "title": "title"}]}]}`,{webSearch:true,signal:factCtl.signal,cache:false});
-    fact.checks=(Array.isArray(two?.checks)?two.checks:[]).map(c=>({claim:String(c.claim||''),verdict:String(c.verdict||'Unverified'),note:String(c.note||''),sources:Array.isArray(c.sources)?c.sources.map(x=>({url:String(x?.url||''),title:String(x?.title||'')})):[]}));
-    fact.state='done';
-  }catch(e){fact={...fact,state:'error',error:e.code==='cancelled'?'Stopped.':errCopy(e.code)}}
-  drawSearch();
+  <p class="note" style="margin-top:12px">For web research and fact-checking, ask your BeeSure agent in Claude.</p>`;
 }
 /* ---------- actions ---------- */
-async function put(path,data){if(!db){flash('Saving needs BeeSure open on claude.ai.');return}try{await db.doc(path).set(data)}catch(e){flash('Could not save: '+(e.code||e.message||'error'))}}
-async function patch(path,data){if(!db){flash('Saving needs BeeSure open on claude.ai.');return}try{await db.doc(path).update(data)}catch(e){flash('Could not save: '+(e.code||e.message||'error'))}}
+async function put(path,data){const[col,id]=path.split('/');try{await store.put(col,id,data);await reload()}catch(e){flash('Could not save: '+e.message)}}
+async function patch(path,data){const[col,id]=path.split('/');try{await store.patch(col,id,data);await reload()}catch(e){flash('Could not save: '+e.message)}}
 function flash(t){const b=document.createElement('div');b.className='banner';b.textContent=t;b.style.cssText='position:fixed;bottom:16px;right:16px;z-index:9;max-width:340px';document.body.append(b);setTimeout(()=>b.remove(),4000)}
 const fd=f=>Object.fromEntries(new FormData(f));
 function bindForms(){
@@ -355,7 +300,7 @@ function bindForms(){
   on('#fFolder',v=>put('folders/'+uid(),{...v,order:(S.folders.length+1),docs:[]}));
   const fo=S.folders.find(x=>x.id===folderOpen);
   on('#fDoc',v=>{if(!/^https:\/\/claude\.ai\//.test(v.link)){flash('Use a claude.ai artifact link.');return}if(fo)patch('folders/'+fo.id,{docs:[...(fo.docs||[]),v]})});
-  const fa=$('#fAI');if(fa)fa.onsubmit=e=>{e.preventDefault();const q=$('#aiQ').value.trim();if(q&&!aiState.busy)askAI(q)};
+
   const c=currentClient;
   if(c){
     on('#fSum',v=>{editSum=false;patch('clients/'+c.id,{summary:v.summary,touched:today})});
@@ -377,12 +322,11 @@ document.addEventListener('click',e=>{
   if(t.dataset.ddel&&currentClient){const a=dvs(currentClient).slice();a.splice(+t.dataset.ddel,1);patch('clients/'+currentClient.id,{deliverables:a})}
   if('folder' in t.dataset){folderOpen=t.dataset.folder||null;docShown=null;render()}
   if(t.dataset.doc){const f=S.folders.find(x=>x.id===folderOpen);const d=f&&(f.docs||[])[+t.dataset.doc];if(d){render();showDoc(d)}}
-  if(t.id==='aiPlus')$('#aiFile').click();
   if('oc' in t.dataset){openContact=t.dataset.oc||null;render();if(openContact)$('#cDetail')?.scrollIntoView({behavior:'smooth',block:'start'})}
   if(t.dataset.cf){cFilter=t.dataset.cf;render()}
-  if(t.id==='aiStop')aiCtl?.abort();
-  if(t.dataset.rmfile){aiFiles.splice(+t.dataset.rmfile,1);render()}
-  if(t.id==='sWeb'&&sQuery)factCheck(sQuery);
+  if(t.dataset.copy){navigator.clipboard?.writeText(t.dataset.copy).then(()=>flash('Copied. Paste it into Claude.'),()=>flash(t.dataset.copy))}
+  if(t.id==='signin')signIn();
+  if(t.id==='signout')signOut();
   if(t.id==='sClose'){sQuery='';$('#q').value='';drawSearch()}
   if(t.dataset.lf){leadFilter=t.dataset.lf;render()}
   if(t.dataset.as){setView(t.dataset.as);location.hash='#home'}
@@ -393,45 +337,13 @@ document.addEventListener('click',e=>{
 document.addEventListener('change',e=>{
   const t=e.target;
   if(t.id==='viewAs')setView(t.value);
-  if(t.id==='aiFile'){const max=lim?.images?.maxCount||5;aiFiles=[...aiFiles,...t.files].slice(0,max);aiState.q=$('#aiQ')?.value||aiState.q;render()}
   if(t.dataset.goal)patch('goals/'+t.dataset.goal,{pct:+t.value});
   if(t.dataset.pct&&currentClient){const a=(currentClient.projects||[]).map(p=>({...p}));a[+t.dataset.pct].pct=+t.value;patch('clients/'+currentClient.id,{projects:a})}
 });
 function setView(v){viewAs=v;try{localStorage.setItem('bs-view',v)}catch(e){}fillWho();render()}
 function fillWho(){$('#viewAs').innerHTML=`<option value="all">Everyone</option>`+S.staff.map(s=>`<option ${s.name===viewAs?'selected':''}>${esc(s.name)}</option>`).join('')}
-$('#fSearch').onsubmit=e=>{e.preventDefault();sQuery=$('#q').value.trim();fact={state:'',answer:'',sources:[],checks:[]};drawSearch()};
+$('#fSearch').onsubmit=e=>{e.preventDefault();sQuery=$('#q').value.trim();drawSearch()};
 $('#q').addEventListener('input',e=>{if(!e.target.value.trim()){sQuery='';drawSearch()}});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&sQuery){sQuery='';drawSearch()}});
 addEventListener('hashchange',()=>{if(!route().startsWith('c-'))currentClient=null;else clientTab='overview';render();scrollTo(0,0)});
 
-/* ---------- data ---------- */
-const sortBy={tasks:(a,b)=>(a.date||'').localeCompare(b.date||''),progress:(a,b)=>(b.ts||0)-(a.ts||0),clients:(a,b)=>(a.name||'').localeCompare(b.name||''),contacts:(a,b)=>(b.last||'').localeCompare(a.last||''),staff:(a,b)=>(a.order||9)-(b.order||9)};
-function sub(name){db.collection(name).onSnapshot(snap=>{S[name]=snap.docs.map(d=>({id:d.id,...d.data()}));if(sortBy[name])S[name].sort(sortBy[name]);loaded.add(name);if(name==='staff')fillWho();schedule()},err=>{loaded.add(name);schedule()})}
-let pend=0;function schedule(){if(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)&&document.activeElement.value){clearTimeout(pend);pend=setTimeout(schedule,1500);return}clearTimeout(pend);pend=setTimeout(render,60)}
-
-const CALS=['brittany@shawglobaladvisory.com','inquiry@shawglobaladvisory.com'];const calData={};let calWatch=[];
-function loadCal(){
-  if(!cal)return;calWatch.forEach(u=>{try{u&&u()}catch(e){}});calWatch=[];
-  const y=calMonth.getFullYear(),m=calMonth.getMonth();const s=new Date(y,m,-6),e=new Date(y,m+1,7);
-  const iso=d=>ymd(d)+'T00:00:00';
-  CALS.forEach(id=>{try{const u=cal.watchTool('Google Calendar','list_events',{calendarId:id,startTime:iso(s),endTime:iso(e),orderBy:'startTime',pageSize:250},ev=>{
-    if(ev.type==='data'){calData[id]=parseEvents(ev.result);S.calErr='';mergeCal()}else if(ev.type==='error'){S.calErr='Calendar unavailable right now ('+(ev.error?.code||'error')+').';schedule()}},{refetchInterval:300000});calWatch.push(typeof u==='function'?u:u?.unsubscribe?.bind(u))}catch(err){S.calErr='Calendar unavailable right now.';schedule()}});
-}
-function parseEvents(result){
-  let p=result?.payload;if(!p&&result?.content){for(const c of result.content){try{p=JSON.parse(c.text);break}catch(e){}}}
-  if(typeof p==='string'){try{p=JSON.parse(p)}catch(e){p=null}}
-  const items=p?.events||p?.items||(Array.isArray(p)?p:[]);
-  return items.map(x=>{const st=x.start?.dateTime||x.start?.date||x.startTime||x.start||'';const s=String(st);const day=s.slice(0,10);const time=s.length>10?new Date(s).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'}):'All day';return{title:x.summary||x.title||'(No title)',day,time,key:(x.id||'')+day}}).filter(x=>x.day);
-}
-function mergeCal(){const seen=new Set();S.events=Object.values(calData).flat().filter(e=>{const k=e.title+e.day+e.time;if(seen.has(k))return false;seen.add(k);return true}).sort((a,b)=>(a.day+a.time).localeCompare(b.day+b.time));schedule()}
-
-render();
-(async()=>{
-  try{db=await claude.use('db')}catch(e){db=null}
-  try{user=await claude.use('user')}catch(e){user=null}
-  try{admin=db?((await user?.canEdit())??false):true}catch(e){admin=false}
-  if(db){['contacts','folders','clients','tasks','progress','goals','services','staff'].forEach(sub);if(admin)sub('budget');db.doc('settings/main').onSnapshot(s=>{S.settings=s.exists?s.data():{};schedule()},()=>{})}
-  try{cal=await claude.use('mcp')}catch(e){cal=null}
-  loadCal();render();
-})();
-}
