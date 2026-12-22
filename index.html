@@ -55,7 +55,7 @@ main{padding:18px clamp(16px,3vw,40px) 60px;max-width:1320px;width:100%}
 <nav id="nav">
 <div class="brand">Bee<b>Sure</b><i>.</i></div>
 <div class="tag">Shaw Global Advisory · command center</div>
-<a href="#home">Home</a><a href="#planner">Planner</a><a href="#strategy">Strategic plan</a><a href="#clients">Clients &amp; partners</a><a href="#leads">Leads</a><a href="#services">Services</a><a href="#budget">Budget</a><a href="#goals">Purpose &amp; goals</a><a href="#team">Team</a><a href="#style">Look &amp; feel</a>
+<a href="#home">Home</a><a href="#planner">Planner</a><a href="#strategy">Strategic plan</a><a href="#contacts">Contacts</a><a href="#clients">Clients &amp; partners</a><a href="#leads">Leads</a><a href="#services">Services</a><a href="#budget">Budget</a><a href="#goals">Purpose &amp; goals</a><a href="#team">Team</a><a href="#style">Look &amp; feel</a>
 <div class="who">Viewing as<select id="viewAs" aria-label="View as team member"></select></div>
 </nav>
 <main id="main">
@@ -154,7 +154,7 @@ function cheetahURL(p){
 function applyPal(k){const p=PALS[k]||PALS.cheetah;document.body.style.backgroundImage=`radial-gradient(ellipse at top,rgba(0,0,0,0) 0%,rgba(10,31,68,.35) 100%),${cheetahURL(p)}`;document.body.style.backgroundSize='auto,200px 200px';document.body.style.backgroundColor=p.bg2}
 let db=null,user=null,cal=null,me=null,admin=false;
 let sample=null,lim=null,aiFiles=[],aiCtl=null,aiState={q:'',text:'',sources:[],status:'',busy:false},folderOpen=null,docShown=null,embedApi=null,embedHandle=null;
-const S={folders:[],clients:[],tasks:[],progress:[],budget:[],goals:[],services:[],staff:[],settings:{},events:[],calErr:''};
+const S={contacts:[],folders:[],clients:[],tasks:[],progress:[],budget:[],goals:[],services:[],staff:[],settings:{},events:[],calErr:''};
 const loaded=new Set();
 let viewAs='all',clientTab='overview',currentClient=null,leadFilter='all';
 let pal='cheetah';try{viewAs=localStorage.getItem('bs-view')||'all';pal=localStorage.getItem('bs-pal')||'cheetah'}catch(e){}
@@ -165,12 +165,12 @@ function render(){
   const qi=document.getElementById('aiQ');if(qi)aiState.q=qi.value;
   const r=route();
   document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+r||(r.startsWith('c-')&&a.getAttribute('href')==='#clients')));
-  const m=$('#view');const names={home:'Home',planner:'Planner',strategy:'Strategic plan',clients:'Clients & partners',leads:'Leads',services:'Services',budget:'Budget',goals:'Purpose & goals',team:'Team',style:'Look & feel'};
+  const m=$('#view');const names={home:'Home',planner:'Planner',strategy:'Strategic plan',contacts:'Contacts',clients:'Clients & partners',leads:'Leads',services:'Services',budget:'Budget',goals:'Purpose & goals',team:'Team',style:'Look & feel'};
   $('#crumb').textContent='Shaw Global Advisory · '+(r.startsWith('c-')?'Client workspace':(names[r]||'Home'));
   if(r!=='strategy')$('#docHost').hidden=true;
   let html='';
   if(!db) html+=`<div class="banner">Shared data is offline in this view. Open BeeSure on claude.ai while signed in to see and save your data.</div>`;
-  const views={home,planner,strategy,clients,leads,services,budget,goals,team,style};
+  const views={home,planner,strategy,contacts,clients,leads,services,budget,goals,team,style};
   html+=r.startsWith('c-')?clientPage(r.slice(2)):(views[r]||home)();
   m.innerHTML='<div class="vh">'+html+'</div>';
   bindForms();
@@ -193,7 +193,7 @@ function home(){
   <ul class="list">${todays.slice(0,5).map(taskLi).join('')||'<li class="mute">Nothing due. Add a task in the planner.</li>'}</ul><p><a href="#planner">Open the planner →</a></p></div>${quoteCard()}</div>
   <div class="kpis">
   <div class="kpi"><b>${leadsOpen.length}</b><span>Open leads · ${money(pipe)} pipeline</span></div>
-  <div class="kpi"><b>${S.clients.filter(c=>c.kind==='client').length}</b><span>Active clients</span></div>
+  <div class="kpi"><b>${S.clients.filter(c=>c.kind==='client'&&!['Won','Lost','Completed'].includes(c.stage)).length}</b><span>Active clients · ${S.clients.filter(c=>c.kind==='client'&&['Won','Completed'].includes(c.stage)).length} past</span></div>
   <div class="kpi"><b>${S.clients.filter(c=>c.kind==='partner').length}</b><span>Partners</span></div>
   <div class="kpi"><b>${admin||!db?money(inc-exp):'—'}</b><span>Net this year</span></div>
   <div class="kpi"><b>${goalAvg}%</b><span>Average goal progress</span></div></div>
@@ -232,7 +232,7 @@ function planner(){
 
 const KIND={client:'Client',partner:'Partner',prospect:'Prospect',lead:'Lead'};
 function clients(){
-  const groups=['client','partner','prospect'];
+  const groups=['client','partner','prospect','lead'];
   return `<h1>Clients &amp; partners</h1><p class="mute">Each company has its own workspace: summary, services, how SGA helps, notes, feedback, projects and CRM.</p>
   <form class="add card sec" id="fClient"><input name="name" placeholder="Company name" required><select name="kind"><option value="client">Client</option><option value="partner">Partner</option><option value="prospect">Prospect</option><option value="lead">Lead</option></select><input name="contact" placeholder="Main contact"><button class="pri">Add company</button></form>
   ${groups.map(g=>{const list=S.clients.filter(c=>c.kind===g);return `<div class="sec"><h2>${KIND[g]}s</h2>${list.length?`<div class="grid">${list.map(cCard).join('')}</div>`:'<p class="mute">None yet.</p>'}</div>`}).join('')}`;
@@ -254,7 +254,7 @@ function clientPage(id){
     <form class="add" data-push="projects"><input name="name" placeholder="Project" required><select name="owner">${staffOpts('BeeBee')}</select><input name="due" type="date"><input type="hidden" name="pct" value="0"><button class="pri">Add project</button></form></div>`;
   if(clientTab==='notes')body=`<div class="card"><h3>Conversations and meeting notes</h3><form class="add" data-push="notes" style="grid-template-columns:1fr"><input name="date" type="date" value="${today}"><textarea name="text" rows="3" placeholder="What was discussed, decided and promised" required></textarea><button class="pri">Save note</button></form><ul class="list">${arr('notes').slice().reverse().map(n=>`<li><span class="pill">${esc(fmtDate(n.date))}</span><span style="white-space:pre-wrap">${esc(n.text)}</span></li>`).join('')||'<li class="mute">No notes yet.</li>'}</ul></div>`;
   if(clientTab==='feedback')body=`<div class="card"><h3>Feedback loop</h3><p class="mute">What the client said, and what SGA changed because of it.</p><form class="add" data-push="feedback"><input name="said" placeholder="What they said" required><input name="action" placeholder="What we changed"><input name="date" type="date" value="${today}"><button class="pri">Add</button></form><ul class="list">${arr('feedback').slice().reverse().map(f=>`<li><span class="pill">${esc(fmtDate(f.date))}</span><span>${esc(f.said)}${f.action?`<br><span class="mute">Action: ${esc(f.action)}</span>`:''}</span></li>`).join('')||'<li class="mute">No feedback yet.</li>'}</ul></div>`;
-  if(clientTab==='crm')body=`<div class="card"><h3>CRM</h3><form id="fCrm" class="add"><label>Type<select name="kind">${Object.keys(KIND).map(k=>`<option value="${k}" ${c.kind===k?'selected':''}>${KIND[k]}</option>`).join('')}</select></label><label>Stage<select name="stage">${['Inquiry','Discovery','Proposal','Engagement','Won','Lost','Active partner'].map(s=>`<option ${c.stage===s?'selected':''}>${s}</option>`).join('')}</select></label><label>Main contact<input name="contact" value="${esc(c.contact||'')}"></label><label>Email<input name="email" value="${esc(c.email||'')}"></label><label>Source<input name="source" value="${esc(c.source||'')}"></label><label>Est. value ($)<input name="value" type="number" value="${esc(c.value||'')}"></label><label>Next action<input name="nextAction" value="${esc(c.nextAction||'')}"></label><label>Next action date<input name="nextDate" type="date" value="${esc(c.nextDate||'')}"></label><label>Owner<select name="owner">${staffOpts(c.owner)}</select></label><button class="pri" style="align-self:end">Save CRM</button></form><p class="note">Last touched ${esc(fmtDate(c.touched)||'—')}</p></div>`;
+  if(clientTab==='crm')body=`<div class="card"><h3>CRM</h3><form id="fCrm" class="add"><label>Type<select name="kind">${Object.keys(KIND).map(k=>`<option value="${k}" ${c.kind===k?'selected':''}>${KIND[k]}</option>`).join('')}</select></label><label>Stage<select name="stage">${['Inquiry','Discovery','Proposal','Engagement','Won','Completed','Lost','Active partner'].map(s=>`<option ${c.stage===s?'selected':''}>${s}</option>`).join('')}</select></label><label>Main contact<input name="contact" value="${esc(c.contact||'')}"></label><label>Email<input name="email" value="${esc(c.email||'')}"></label><label>Source<input name="source" value="${esc(c.source||'')}"></label><label>Est. value ($)<input name="value" type="number" value="${esc(c.value||'')}"></label><label>Next action<input name="nextAction" value="${esc(c.nextAction||'')}"></label><label>Next action date<input name="nextDate" type="date" value="${esc(c.nextDate||'')}"></label><label>Owner<select name="owner">${staffOpts(c.owner)}</select></label><button class="pri" style="align-self:end">Save CRM</button></form><p class="note">Last touched ${esc(fmtDate(c.touched)||'—')}</p></div>`;
   return `<p><a href="#clients">← Clients &amp; partners</a></p><div class="row between"><h1>${esc(c.name)}</h1><span class="pill">${esc(KIND[c.kind])} · ${esc(c.stage||'')}</span></div><p class="mute">${esc(c.contact||'')}</p>
   <div class="tabs">${T.map(t=>`<button data-ctab="${t}" class="${clientTab===t?'on':''}">${L[t]}</button>`).join('')}</div>${body}`;
 }
@@ -310,6 +310,22 @@ function style(){
 }
 
 
+
+/* ---------- contacts CRM ---------- */
+function contacts(){
+  const rels=['All',...new Set(S.contacts.map(c=>c.rel||'Network'))];
+  const list=S.contacts.filter(c=>cFilter==='All'||(c.rel||'Network')===cFilter);
+  const c=S.contacts.find(x=>x.id===openContact);
+  const tel=p=>p?esc(p):'<span class="mute">—</span>';
+  return `<h1>Contacts</h1><p class="mute">People you've traded emails with, newest first. Click a name to see highlights of your email history.</p>
+  <div class="kpis"><div class="kpi"><b>${S.contacts.length}</b><span>Contacts</span></div><div class="kpi"><b>${S.contacts.filter(x=>x.rel==='Client').length}</b><span>Clients</span></div><div class="kpi"><b>${S.contacts.filter(x=>x.rel==='Partner'||x.rel==='Mentor').length}</b><span>Partners and mentors</span></div><div class="kpi"><b>${S.contacts.filter(x=>x.rel==='Prospect').length}</b><span>Prospects</span></div></div>
+  <div class="tabs">${rels.map(r=>`<button data-cf="${esc(r)}" class="${cFilter===r?'on':''}">${esc(r)}</button>`).join('')}</div>
+  ${c?`<div class="card lead sec" id="cDetail"><div class="row between"><div><h2>${esc(c.name)}</h2><p class="mute" style="margin:4px 0 0">${esc([c.title,c.company].filter(Boolean).join(' · '))}</p></div><button data-oc="">Close</button></div>
+    <div class="row" style="margin-top:10px;gap:16px"><span>${esc(c.email||'')}</span>${c.phone?`<span>${esc(c.phone)}</span>`:''}<span class="pill">${esc(c.rel||'Network')}</span>${c.mailbox?`<span class="mute">From ${esc(c.mailbox)}</span>`:''}</div>
+    <h3 style="margin-top:16px">Email highlights</h3><ul class="list">${(c.highlights||[]).slice().sort((a,b)=>(b.date||'').localeCompare(a.date||'')).map(h=>`<li><span class="pill">${esc(fmtDate(h.date))}</span><span style="flex:1">${esc(h.text)}${/^https:\/\/mail\.google\.com\//.test(h.link||'')?` <a href="${esc(h.link)}" target="_blank" rel="noopener">Open email</a>`:''}</span></li>`).join('')||'<li class="mute">No highlights yet.</li>'}</ul>
+    ${c.next?`<p class="note">Next step: ${esc(c.next)}</p>`:''}</div>`:''}
+  <div class="card sec"><div class="scroll"><table class="stack"><thead><tr><th>Name</th><th>Company</th><th>Title</th><th>Email</th><th>Phone</th><th>Last email</th></tr></thead><tbody>${list.map(x=>`<tr><td><button data-oc="${esc(x.id)}" style="min-height:36px;padding:0 12px;text-align:start">${esc(x.name)}</button><br><span class="pill" style="margin-top:4px">${esc(x.rel||'Network')}</span></td><td>${esc(x.company||'')}</td><td>${esc(x.title||'')}</td><td style="overflow-wrap:anywhere">${esc(x.email||'')}</td><td>${tel(x.phone)}</td><td>${esc(fmtDate(x.last))}</td></tr>`).join('')||'<tr><td colspan="6" class="mute">No contacts yet.</td></tr>'}</tbody></table></div></div>`;
+}
 /* ---------- strategic plan ---------- */
 function strategy(){
   const fs=S.folders.slice().sort((a,b)=>(a.order||99)-(b.order||99));
@@ -366,10 +382,12 @@ ${texts.join('\n\n')}`;
 }
 
 /* ---------- search with double verification ---------- */
+let openContact=null,cFilter='All';
 let sQuery='',fact={state:'',answer:'',sources:[],checks:[]},factCtl=null;
 function localHits(q){
   const t=q.toLowerCase(),has=v=>String(v||'').toLowerCase().includes(t),hits=[];
   S.clients.forEach(c=>{const where=has(c.name)?'name':has(c.contact)?'contact':has(c.summary)?'summary':(c.notes||[]).some(n=>has(n.text))?'meeting notes':(c.services||[]).some(has)?'services':'';if(where)hits.push({k:KIND[c.kind]||'Company',t:c.name,s:'Match in '+where,h:'#c-'+c.id})});
+  S.contacts.filter(c=>has(c.name)||has(c.company)||has(c.title)||has(c.email)||(c.highlights||[]).some(h=>has(h.text))).forEach(c=>hits.push({k:'Contact',t:c.name,s:[c.title,c.company].filter(Boolean).join(' · '),h:'#contacts',oc:c.id}));
   S.tasks.filter(x=>has(x.title)||has(x.project)).forEach(x=>hits.push({k:'Task',t:x.title,s:fmtDate(x.date)+(x.owner?' · '+x.owner:''),h:'#planner'}));
   S.services.filter(x=>has(x.name)||has(x.desc)).forEach(x=>hits.push({k:'Service',t:x.name,s:x.price||'',h:'#services'}));
   S.goals.filter(x=>has(x.title)||has(x.why)).forEach(x=>hits.push({k:'Goal',t:x.title,s:(+x.pct||0)+'% complete',h:'#goals'}));
@@ -382,7 +400,7 @@ function drawSearch(){
   const hits=localHits(sQuery);const vc=v=>v==='Verified'?'ok':v==='Disputed'?'no':'mid';
   box.hidden=false;
   box.innerHTML=`<div class="row between"><h3>In your dashboard</h3><button type="button" id="sClose" aria-label="Close search" style="min-height:36px;padding:0 12px">×</button></div>
-  <ul class="list">${hits.map(h=>`<li><span class="pill">${esc(h.k)}</span><a href="${esc(h.h)}" data-close="1" style="flex:1">${esc(h.t)}<br><span class="mute">${esc(h.s)}</span></a></li>`).join('')||'<li class="mute">No matches in your dashboard.</li>'}</ul>
+  <ul class="list">${hits.map(h=>`<li><span class="pill">${esc(h.k)}</span><a href="${esc(h.h)}" data-close="1" ${h.oc?`data-goc="${esc(h.oc)}"`:''} style="flex:1">${esc(h.t)}<br><span class="mute">${esc(h.s)}</span></a></li>`).join('')||'<li class="mute">No matches in your dashboard.</li>'}</ul>
   <div style="margin-top:14px;border-top:1px solid var(--gold);padding-top:12px"><div class="row between"><h3>On the web, fact-checked</h3><button type="button" class="red" id="sWeb" ${fact.state==='first'||fact.state==='second'?'disabled':''}>Fact-check on the web</button></div>
   <p class="note">Two separate passes: BeeSure finds the answer from credible sources, then checks each claim against at least two other sources. Don't include private client details in a web search.</p>
   ${fact.state==='first'?'<p class="mute">Pass 1 of 2: finding the answer…</p>':''}${fact.state==='second'?'<p class="mute">Pass 2 of 2: verifying each claim…</p>':''}${fact.state==='error'?`<p class="mute">${esc(fact.error)}</p>`:''}
@@ -435,7 +453,8 @@ function bindForms(){
   }
 }
 document.addEventListener('click',e=>{
-  if(e.target.closest('[data-close]')){sQuery='';drawSearch()}
+  const gc=e.target.closest('[data-goc]');if(gc)openContact=gc.dataset.goc;
+  if(e.target.closest('[data-close]')){sQuery='';drawSearch();if(gc)setTimeout(render,0)}
   const t=e.target.closest('button,input');if(!t)return;
   if(t.id==='prevM'){calMonth.setMonth(calMonth.getMonth()-1);loadCal();render()}
   if(t.id==='nextM'){calMonth.setMonth(calMonth.getMonth()+1);loadCal();render()}
@@ -444,6 +463,8 @@ document.addEventListener('click',e=>{
   if('folder' in t.dataset){folderOpen=t.dataset.folder||null;docShown=null;render()}
   if(t.dataset.doc){const f=S.folders.find(x=>x.id===folderOpen);const d=f&&(f.docs||[])[+t.dataset.doc];if(d){render();showDoc(d)}}
   if(t.id==='aiPlus')$('#aiFile').click();
+  if('oc' in t.dataset){openContact=t.dataset.oc||null;render();if(openContact)$('#cDetail')?.scrollIntoView({behavior:'smooth',block:'start'})}
+  if(t.dataset.cf){cFilter=t.dataset.cf;render()}
   if(t.id==='aiStop')aiCtl?.abort();
   if(t.dataset.rmfile){aiFiles.splice(+t.dataset.rmfile,1);render()}
   if(t.id==='sWeb'&&sQuery)factCheck(sQuery);
@@ -469,7 +490,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&sQuery){sQuery='';drawSearch
 addEventListener('hashchange',()=>{if(!route().startsWith('c-'))currentClient=null;else clientTab='overview';render();scrollTo(0,0)});
 
 /* ---------- data ---------- */
-const sortBy={tasks:(a,b)=>(a.date||'').localeCompare(b.date||''),progress:(a,b)=>(b.ts||0)-(a.ts||0),clients:(a,b)=>(a.name||'').localeCompare(b.name||''),staff:(a,b)=>(a.order||9)-(b.order||9)};
+const sortBy={tasks:(a,b)=>(a.date||'').localeCompare(b.date||''),progress:(a,b)=>(b.ts||0)-(a.ts||0),clients:(a,b)=>(a.name||'').localeCompare(b.name||''),contacts:(a,b)=>(b.last||'').localeCompare(a.last||''),staff:(a,b)=>(a.order||9)-(b.order||9)};
 function sub(name){db.collection(name).onSnapshot(snap=>{S[name]=snap.docs.map(d=>({id:d.id,...d.data()}));if(sortBy[name])S[name].sort(sortBy[name]);loaded.add(name);if(name==='staff')fillWho();schedule()},err=>{loaded.add(name);schedule()})}
 let pend=0;function schedule(){if(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)&&document.activeElement.value){clearTimeout(pend);pend=setTimeout(schedule,1500);return}clearTimeout(pend);pend=setTimeout(render,60)}
 
@@ -494,7 +515,7 @@ render();
   try{db=await claude.use('db')}catch(e){db=null}
   try{user=await claude.use('user')}catch(e){user=null}
   try{admin=db?((await user?.canEdit())??false):true}catch(e){admin=false}
-  if(db){['folders','clients','tasks','progress','goals','services','staff'].forEach(sub);if(admin)sub('budget');db.doc('settings/main').onSnapshot(s=>{S.settings=s.exists?s.data():{};schedule()},()=>{})}
+  if(db){['contacts','folders','clients','tasks','progress','goals','services','staff'].forEach(sub);if(admin)sub('budget');db.doc('settings/main').onSnapshot(s=>{S.settings=s.exists?s.data():{};schedule()},()=>{})}
   try{cal=await claude.use('mcp')}catch(e){cal=null}
   loadCal();render();
 })();
