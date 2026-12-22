@@ -39,14 +39,15 @@ function render(){
   const qi=document.getElementById('aiQ');if(qi)aiState.q=qi.value;
   const r=route();
   document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+r||(r.startsWith('c-')&&a.getAttribute('href')===(S.clients.find(x=>x.id===r.slice(2))&&isPartner(S.clients.find(x=>x.id===r.slice(2)))&&!isClientSide(S.clients.find(x=>x.id===r.slice(2)))?'#partners':'#clients'))));
-  const m=$('#view');const names={home:'Home',planner:'Planner',strategy:'Strategic plan',contacts:'Contacts',partners:'Partners',clients:'Clients',clients:'Clients & partners',leads:'Leads',services:'Services',budget:'Budget',goals:'Purpose & goals',team:'Team',style:'Look & feel'};
+  const m=$('#view');const names={home:'Home',planner:'Planner',strategy:'Strategic plan',proposals:'Proposal library',contacts:'Contacts',partners:'Partners',clients:'Clients',clients:'Clients & partners',leads:'Leads',services:'Services',budget:'Budget',goals:'Purpose & goals',team:'Team',style:'Look & feel'};
   $('#crumb').textContent='Shaw Global Advisory · '+(r.startsWith('c-')?(currentClient?currentClient.name:'Firm profile'):(names[r]||'Home'));
-  if(r!=='strategy')$('#docHost').hidden=true;
+  if(r!=='strategy'&&r!=='proposals')$('#docHost').hidden=true;
   let html='';
   if(!db) html+=`<div class="banner">Shared data is offline in this view. Open BeeSure on claude.ai while signed in to see and save your data.</div>`;
-  const views={home,planner,strategy,contacts,partners,clients,leads,services,budget,goals,team,style};
+  const views={home,planner,strategy,proposals,contacts,partners,clients,leads,services,budget,goals,team,style};
   html+=r.startsWith('c-')?clientPage(r.slice(2)):(views[r]||home)();
   m.innerHTML='<div class="vh">'+html+'</div>';
+  if(r==='proposals'&&($('#docHost').hidden||docShown!==LIB.link))showDoc(LIB,true);
   bindForms();
 }
 const mine=t=>viewAs==='all'||(t.owner||'').toLowerCase()===viewAs.toLowerCase();
@@ -226,6 +227,16 @@ function contacts(){
     ${c.next?`<p class="note">Next step: ${esc(c.next)}</p>`:''}</div>`:''}
   <div class="card sec"><div class="scroll"><table class="stack"><thead><tr><th>Name</th><th>Company</th><th>Title</th><th>Email</th><th>Phone</th><th>Last email</th></tr></thead><tbody>${list.map(x=>`<tr><td><button data-oc="${esc(x.id)}" style="min-height:36px;padding:0 12px;text-align:start">${esc(x.name)}</button><br><span class="pill" style="margin-top:4px">${esc(x.rel||'Network')}</span></td><td>${esc(x.company||'')}</td><td>${esc(x.title||'')}</td><td style="overflow-wrap:anywhere">${esc(x.email||'')}</td><td>${tel(x.phone)}</td><td>${esc(fmtDate(x.last))}</td></tr>`).join('')||'<tr><td colspan="6" class="mute">No contacts yet.</td></tr>'}</tbody></table></div></div>`;
 }
+
+/* ---------- proposal library ---------- */
+const LIB={title:'Federal Proposal Library',link:'https://claude.ai/artifact/3q9vewMyKq12w3SFZoHdfT',kind:'Proposal library'};
+function proposals(){
+  const facts=[['Primary NAICS','541611 · Administrative & General Management Consulting'],['Other NAICS','541618 · 541612 · 611430'],['Subcontract rate','$165/hour, net 30'],['Status','Woman-Owned Small Business · SAM.gov active']];
+  const parts=['Corporate data sheet','Capability blocks and win themes','Key personnel résumé','Past performance and PPQ','Technical and management approach','Price volume and basis of estimate','Compliance matrix','Reps, certs and FAR clauses','Bid/no-bid and submission checklists'];
+  return `<h1>Proposal library</h1><p class="mute">Reusable, FAR-aligned proposal sections for SGA and any client. Start every bid with the compliance matrix, then pull and tailor from here.</p>
+  <div class="kpis">${facts.map(([k,v])=>`<div class="kpi"><span>${k}</span><b style="font-size:22px;margin-top:8px;line-height:1.2">${v}</b></div>`).join('')}</div>
+  <div class="card"><h3>What's inside</h3><div class="row" style="margin-top:12px;gap:8px">${parts.map((p,i)=>`<span class="pill">${i+1}. ${p}</span>`).join('')}</div><p class="note">Edit the library below or open it full page; changes save to the document itself.</p></div>`;
+}
 /* ---------- strategic plan ---------- */
 function strategy(){
   const fs=S.folders.slice().sort((a,b)=>(a.order||99)-(b.order||99));
@@ -239,7 +250,7 @@ function strategy(){
   <div class="grid sec">${docs.map((d,i)=>`<button class="card ${docShown===d.link?'lead':''}" data-doc="${i}" style="height:auto;text-align:start;border-radius:20px;padding:18px;color:var(--ink)"><h3>${esc(d.title)}</h3><span class="mute">${esc(d.kind||'Document')}${docShown===d.link?' · showing below':' · open here'}</span></button>`).join('')||'<p class="mute">This folder is empty.</p>'}</div>
   ${admin||!db?`<form class="add card sec" id="fDoc"><input name="title" placeholder="Document title" required><input name="link" placeholder="claude.ai artifact link" required><input name="kind" placeholder="Type (doc, deck, design)"><button class="pri">Add to folder</button></form>`:''}`;
 }
-async function showDoc(d){
+async function showDoc(d,quiet){
   const host=$('#docHost');docShown=d.link;host.hidden=false;
   $('#docTitle').textContent=d.title;const safe=/^https:\/\/claude\.ai\//.test(d.link)?d.link:'#';
   $('#docOpen').href=safe;$('#docFallback').href=safe;
@@ -247,7 +258,7 @@ async function showDoc(d){
   if(!embedApi?.render)return;
   try{if(embedHandle){await embedHandle.update({server:'Artifacts',tool:'render_artifact',input:{slug:d.link},theme:'dark'})}
   else embedHandle=await embedApi.render($('#docEmbed'),{server:'Artifacts',tool:'render_artifact',input:{slug:d.link},theme:'dark'})}catch(e){}
-  host.scrollIntoView({behavior:'smooth',block:'start'});
+  if(!quiet)host.scrollIntoView({behavior:'smooth',block:'start'});
 }
 
 /* ---------- Ask BeeSure (AI) ---------- */
