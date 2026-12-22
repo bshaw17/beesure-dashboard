@@ -60,7 +60,7 @@ main{padding:20px clamp(16px,3vw,44px) 64px;max-width:1340px;width:100%}
 <div class="brand">Bee<b>Sure</b></div>
 <div class="tag">Shaw Global Advisory · command center</div>
 <a href="#home">Home</a><a href="#planner">Planner</a><a href="#strategy">Strategic plan</a><a href="#proposals">Proposal library</a><a href="#clients">Clients</a><a href="#partners">Partners</a><a href="#contacts">Contacts</a><a href="#leads">Leads</a><a href="#services">Services</a><a href="#budget">Budget</a><a href="#goals">Purpose &amp; goals</a><a href="#team">Team</a><a href="#style">Look &amp; feel</a>
-<div class="who">Viewing as<select id="viewAs" aria-label="View as team member"></select></div>
+<div class="who">Viewing as<select id="viewAs" aria-label="View as team member"></select><button id="signout" style="margin-top:12px;width:100%;background:transparent;color:#EDE6D8;border-color:rgba(198,164,99,.4)">Sign out</button></div>
 </nav>
 <main id="main">
 <style>
@@ -137,11 +137,14 @@ label{font-size:13px;color:var(--mute)}
 .quote{background:#6B1E2E}
 </style>
 <div class="top"><span class="crumb" id="crumb">Shaw Global Advisory</span>
-<div class="srch"><form id="fSearch" role="search"><input id="q" type="search" placeholder="Search clients, notes, tasks or the web" aria-label="Search" autocomplete="off"><button aria-label="Search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M20 20l-4.8-4.8"/></svg></button></form><div class="sres" id="sres" hidden></div></div></div>
+<div class="srch"><form id="fSearch" role="search"><input id="q" type="search" placeholder="Search clients, contacts, notes and tasks" aria-label="Search" autocomplete="off"><button aria-label="Search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M20 20l-4.8-4.8"/></svg></button></form><div class="sres" id="sres" hidden></div></div></div>
 <div id="view"><p class="mute">Loading your dashboard…</p></div>
-<div id="docHost" hidden><div class="row between" style="margin:18px 0 10px"><h2 id="docTitle" style="text-shadow:0 2px 10px rgba(0,0,0,.6)"></h2><a id="docOpen" class="pill" href="#" target="_blank" rel="noopener">Open full page</a></div><div id="docEmbed" style="height:78vh"><a id="docFallback" href="#">Open the document</a></div></div>
+<div id="docHost" hidden style="display:none"><div class="row between" style="margin:18px 0 10px"><h2 id="docTitle" style="text-shadow:0 2px 10px rgba(0,0,0,.6)"></h2><a id="docOpen" class="pill" href="#" target="_blank" rel="noopener">Open full page</a></div><div id="docEmbed" style="height:78vh"><a id="docFallback" href="#">Open the document</a></div></div>
 </main>
 </div>
+<script src="config.js"></script>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
 <script src="app.js"></script>
+<script src="data.js"></script>
 </body>
 </html>
