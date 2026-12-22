@@ -4,87 +4,111 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>BeeSure</title>
-<meta name="claude:search" content="A private business dashboard for a consulting firm: a home overview, a planner with the firm's calendar and daily progress tracker, client and partner workspaces with CRM notes and project trackers, a lead pipeline, service offerings, a budget and expense tracker with percentage breakdown, goals and daily motivation. Soft blush and ivory with elegant serif headings, like a personal command center or project management hub.">
+<meta name="claude:search" content="A private business dashboard for a consulting firm with a cheetah-print background, translucent navy glass panels, gold and red accents and serif headings. It has an AI research bar with file attachments, a search box that fact-checks web answers twice, a strategic plan with folders of documents, a planner and calendar, client and partner workspaces with CRM notes, leads, services, budget and goals. Like a luxury command center or executive project hub.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#f8ece9,#1c1720);--card:light-dark(#fffaf7,#27202b);--ink:light-dark(#22223b,#f4ebee);--mute:light-dark(#6e6478,#b9adc0);--line:light-dark(#ecd9d5,#3d3342);--acc:light-dark(#b5606f,#e39aa6);--gold:light-dark(#9c7a45,#d6b77f);--soft:light-dark(#f3dcd8,#3a2d3a);--side:light-dark(#22223b,#140f17);--sideink:#f4ebee}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-:root[data-pal=champagne]{--bg:light-dark(#f6efe4,#1d1a15);--acc:light-dark(#9c7a45,#d6b77f);--soft:light-dark(#efe3cf,#3a3226);--line:light-dark(#e7dcc9,#3f382c)}
-:root[data-pal=lavender]{--bg:light-dark(#f1ecf7,#1a1722);--acc:light-dark(#7d5ba6,#c3a6e8);--soft:light-dark(#e4daf1,#332b42);--line:light-dark(#e0d6ec,#3b3347)}
-:root[data-pal=noir]{--bg:light-dark(#f4f2f2,#121114);--acc:light-dark(#8c2f39,#e07a85);--soft:light-dark(#ebe4e4,#2a2428);--side:#0d0c0f}
+:root{color-scheme:dark;--navy:#0A1F44;--navy2:#1F3864;--gold:#C6A463;--red:#C8102E;--ink:#FBF6EC;--mute:#D9CBB0;--glass:rgba(10,31,68,.74);--glass2:rgba(10,31,68,.55);--line:rgba(198,164,99,.45);--soft:rgba(198,164,99,.18);--acc:#E0B867;--card:var(--glass);--bg:#B8874A;--side:rgba(7,18,42,.86);--sideink:#FBF6EC;--serif:"Times New Roman",Times,"Cormorant Garamond",serif}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Jost,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;line-height:1.08;margin:0}
-h1{font-size:clamp(32px,4.5vw,48px)}h2{font-size:26px}h3{font-size:20px}
+body{margin:0;background-color:var(--bg);background-attachment:fixed;color:var(--ink);font:16px/1.55 Jost,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:var(--serif);font-weight:700;line-height:1.06;margin:0;letter-spacing:-.01em}
+h1{font-size:clamp(34px,4.6vw,52px)}h2{font-size:27px}h3{font-size:21px}
 button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
-button{cursor:pointer;min-height:44px;border-radius:999px;border:1px solid var(--line);background:var(--card);padding:0 18px}
-button.pri{background:var(--acc);border-color:var(--acc);color:#fff}
-input,select,textarea{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-height:44px;width:100%}
-:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-a{color:var(--acc)}nav a{color:inherit}
+button{cursor:pointer;min-height:44px;border-radius:999px;border:1px solid var(--gold);background:var(--navy);color:var(--gold);padding:0 20px;font-family:var(--serif);font-weight:700;letter-spacing:.02em;transition:transform .15s,box-shadow .15s,background .15s}
+button:hover{background:var(--navy2);box-shadow:0 6px 18px rgba(0,0,0,.35);transform:translateY(-1px)}
+button.pri{background:linear-gradient(135deg,#E3C27E,var(--gold) 55%,#A8864A);border-color:#E9CF94;color:var(--navy)}
+button.red{background:var(--red);border-color:#E54A60;color:#fff}
+input,select,textarea{background:rgba(255,255,255,.08);border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-height:44px;width:100%;color:var(--ink)}
+input::placeholder,textarea::placeholder{color:#cdbf9f}
+select option{background:var(--navy);color:var(--ink)}
+input[type=date]{color-scheme:dark}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+a{color:#F1CF85}nav a{color:inherit}
 .scroll{overflow-x:auto}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <style>
-.app{display:grid;grid-template-columns:230px minmax(0,1fr);min-height:100vh}
-nav{background:var(--side);color:var(--sideink);padding:24px 14px;position:sticky;top:0;height:100vh;overflow:auto}
-.brand{font-family:"Cormorant Garamond",serif;font-size:32px;font-weight:700;padding:0 10px}
-.brand b{color:#e7b7bf}
-.tag{font-size:13px;opacity:.7;padding:0 10px 18px}
-nav a{display:flex;align-items:center;min-height:44px;padding:0 12px;border-radius:12px;color:inherit;text-decoration:none;opacity:.82}
-nav a.on,nav a:hover{background:#ffffff1a;opacity:1}
-nav .who{margin-top:20px;padding:12px;border-top:1px solid #ffffff22;font-size:13px}
-nav .who select{background:#ffffff14;color:#fff;border-color:#ffffff33;margin-top:6px}
-main{padding:28px clamp(16px,3vw,40px) 60px;max-width:1300px;width:100%}
-@media(max-width:820px){.app{grid-template-columns:1fr}nav{position:static;height:auto;display:flex;flex-wrap:wrap;gap:4px;padding:12px}.brand{font-size:26px;width:100%}.tag{display:none}nav .who{width:100%;margin:6px 0 0}}
+.app{display:grid;grid-template-columns:240px minmax(0,1fr);min-height:100vh}
+nav{background:var(--side);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-right:1px solid var(--line);color:var(--sideink);padding:26px 14px;position:sticky;top:0;height:100vh;overflow:auto}
+.brand{font-family:var(--serif);font-size:36px;font-weight:700;padding:0 10px;letter-spacing:-.02em}
+.brand b{color:var(--gold)}.brand i{color:var(--red);font-style:normal}
+.tag{font-size:13px;color:var(--gold);padding:2px 10px 20px;font-family:var(--serif)}
+nav a{display:flex;align-items:center;min-height:44px;padding:0 14px;border-radius:12px;text-decoration:none;opacity:.86;border-left:3px solid transparent}
+nav a.on,nav a:hover{background:rgba(198,164,99,.14);opacity:1;border-left-color:var(--red)}
+nav .who{margin-top:20px;padding:12px;border-top:1px solid var(--line);font-size:13px;color:var(--mute)}
+nav .who select{margin-top:6px}
+main{padding:18px clamp(16px,3vw,40px) 60px;max-width:1320px;width:100%}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px;position:sticky;top:10px;z-index:5}
+.top .crumb{font-family:var(--serif);color:var(--ink);background:var(--glass);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid var(--line);border-radius:999px;padding:8px 16px;font-size:15px}
+.srch{position:relative;width:min(100%,420px)}
+.srch form{display:flex;align-items:center;background:var(--glass);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--gold);border-radius:999px;padding:3px 4px 3px 16px;box-shadow:0 8px 24px rgba(0,0,0,.3)}
+.srch input{border:0;background:none;min-height:40px;padding:0}
+.srch button{width:44px;padding:0;display:grid;place-items:center;background:var(--red);border-color:#E54A60;color:#fff;flex:none}
+.srch svg{width:20px;height:20px}
+.sres{position:absolute;right:0;top:calc(100% + 8px);width:min(92vw,520px);max-height:70vh;overflow:auto;background:rgba(7,18,42,.94);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid var(--gold);border-radius:18px;padding:14px;box-shadow:0 20px 50px rgba(0,0,0,.5)}
+@media(max-width:820px){.app{grid-template-columns:1fr}nav{position:static;height:auto;display:flex;flex-wrap:wrap;gap:4px;padding:12px}.brand{font-size:28px;width:100%}.tag{display:none}nav .who{width:100%;margin:6px 0 0}.top{position:static;flex-wrap:wrap}.top .crumb{display:none}.srch{width:100%}}
 </style>
 <div class="app">
 <nav id="nav">
-<div class="brand">Bee<b>Sure</b></div>
+<div class="brand">Bee<b>Sure</b><i>.</i></div>
 <div class="tag">Shaw Global Advisory · command center</div>
-<a href="#home">Home</a><a href="#planner">Planner</a><a href="#clients">Clients &amp; partners</a><a href="#leads">Leads</a><a href="#services">Services</a><a href="#budget">Budget</a><a href="#goals">Purpose &amp; goals</a><a href="#team">Team</a><a href="#style">Look &amp; feel</a>
+<a href="#home">Home</a><a href="#planner">Planner</a><a href="#strategy">Strategic plan</a><a href="#clients">Clients &amp; partners</a><a href="#leads">Leads</a><a href="#services">Services</a><a href="#budget">Budget</a><a href="#goals">Purpose &amp; goals</a><a href="#team">Team</a><a href="#style">Look &amp; feel</a>
 <div class="who">Viewing as<select id="viewAs" aria-label="View as team member"></select></div>
 </nav>
 <main id="main">
 <style>
-.hero{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:20px;align-items:stretch;margin-bottom:20px}
-.quote{background:var(--acc);color:#fff;border-radius:24px;padding:26px 28px;display:flex;flex-direction:column;justify-content:space-between}
-.quote p{font-family:"Cormorant Garamond",serif;font-size:clamp(24px,2.6vw,32px);line-height:1.15;margin:8px 0}
-.quote small{opacity:.85}
-.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px}
+.hero{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:20px;align-items:stretch;margin-bottom:20px}
+.quote{background:linear-gradient(150deg,rgba(200,16,46,.92),rgba(122,8,28,.9));backdrop-filter:blur(10px);border:1px solid #E9CF94;border-radius:24px;padding:26px 28px;display:flex;flex-direction:column;justify-content:space-between;color:#fff;box-shadow:0 14px 40px rgba(0,0,0,.35)}
+.quote p{font-family:var(--serif);font-size:clamp(25px,2.7vw,34px);line-height:1.12;margin:8px 0;font-style:italic}
+.quote small{color:#F6DDA6}
+.card{background:var(--glass);backdrop-filter:blur(14px) saturate(1.2);-webkit-backdrop-filter:blur(14px) saturate(1.2);border:1px solid var(--line);border-radius:22px;padding:22px;box-shadow:0 12px 34px rgba(0,0,0,.28)}
+.card.lead{border-color:var(--gold);box-shadow:0 0 0 1px rgba(198,164,99,.35),0 18px 44px rgba(0,0,0,.35)}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:14px;margin:18px 0}
-.kpi{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px}
-.kpi b{display:block;font-family:"Cormorant Garamond",serif;font-size:36px;line-height:1}
+.kpi{background:var(--glass2);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid var(--line);border-top:3px solid var(--gold);border-radius:18px;padding:16px}
+.kpi b{display:block;font-family:var(--serif);font-size:38px;line-height:1;color:var(--gold)}
 .kpi span{font-size:14px;color:var(--mute)}
-.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-.between{justify-content:space-between}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.between{justify-content:space-between}
 .mute{color:var(--mute);font-size:14px}
-.list{list-style:none;margin:10px 0 0;padding:0}
-.list li{padding:10px 0;border-top:1px solid var(--line);display:flex;gap:10px;align-items:flex-start}
-.pill{display:inline-block;font-size:13px;padding:2px 10px;border-radius:999px;background:var(--soft);white-space:nowrap}
-.bar{height:10px;background:var(--soft);border-radius:999px;overflow:hidden}.bar i{display:block;height:100%;background:var(--acc);border-radius:999px}
+.list{list-style:none;margin:10px 0 0;padding:0}.list li{padding:10px 0;border-top:1px solid var(--line);display:flex;gap:10px;align-items:flex-start}
+.pill{display:inline-block;font-size:13px;padding:2px 10px;border-radius:999px;background:var(--soft);border:1px solid var(--line);color:#F3DEB0;white-space:nowrap}
+.pill.ok{background:rgba(46,125,80,.35);border-color:#6fbf8f;color:#d9f5e3}.pill.no{background:rgba(200,16,46,.4);border-color:#E54A60;color:#ffdfe4}.pill.mid{background:rgba(198,164,99,.3)}
+.bar{height:10px;background:rgba(255,255,255,.12);border-radius:999px;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--red));border-radius:999px}
 .sec{margin-top:26px}.sec>h2{margin-bottom:12px}
-table{width:100%;border-collapse:collapse;font-size:15px}th,td{text-align:left;padding:10px 8px;border-top:1px solid var(--line);vertical-align:top}th{font-weight:600;color:var(--mute);font-size:14px;border-top:0}
-.chk{width:22px;height:22px;min-height:0;accent-color:var(--acc);flex:none;margin-top:2px}
-.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0}.tabs button.on{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.vh h1{text-shadow:0 2px 14px rgba(0,0,0,.5)}.vh>p.mute{color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.7)}
+table{width:100%;border-collapse:collapse;font-size:15px}th,td{text-align:left;padding:10px 8px;border-top:1px solid var(--line);vertical-align:top}th{font-weight:600;color:var(--gold);font-size:14px;border-top:0}
+.chk{width:22px;height:22px;min-height:0;accent-color:var(--red);flex:none;margin-top:2px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0}.tabs button.on{background:var(--red);color:#fff;border-color:#E54A60}
 form.add{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:10px;margin-top:12px}
+label{font-size:14px;color:var(--mute)}
 .cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;font-size:13px}
-.cal div{min-height:64px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:4px 6px}
-.cal .hd{min-height:0;background:none;border:0;text-align:center;color:var(--mute)}
-.cal .out{opacity:.35}.cal .today{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+.cal div{min-height:64px;background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:10px;padding:4px 6px}
+.cal .hd{min-height:0;background:none;border:0;text-align:center;color:var(--gold)}
+.cal .out{opacity:.35}.cal .today{border-color:var(--red);box-shadow:inset 0 0 0 1px var(--red)}
 .cal em{display:block;font-style:normal;font-size:11px;background:var(--soft);border-radius:6px;padding:1px 4px;margin-top:2px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-.donut{width:180px;height:180px;border-radius:50%;flex:none;position:relative}
-.donut::after{content:"";position:absolute;inset:34px;border-radius:50%;background:var(--card)}
+.donut{width:180px;height:180px;border-radius:50%;flex:none;position:relative}.donut::after{content:"";position:absolute;inset:34px;border-radius:50%;background:var(--navy)}
 .key{display:flex;gap:8px;align-items:center;font-size:14px}.key i{width:12px;height:12px;border-radius:4px;flex:none}
 .note{font-size:13px;color:var(--mute);margin-top:6px}
-.banner{background:var(--soft);border-radius:14px;padding:10px 14px;font-size:14px;margin-bottom:14px}
-@media(max-width:820px){.hero{grid-template-columns:1fr}.cal div{min-height:48px}.cal em{display:none}.cal .has::after{content:"•";color:var(--acc)}}
+.banner{background:rgba(200,16,46,.85);color:#fff;border:1px solid #E54A60;border-radius:14px;padding:10px 14px;font-size:14px;margin-bottom:14px}
+.ai{margin-bottom:20px;background:linear-gradient(135deg,rgba(10,31,68,.86),rgba(31,56,100,.78));border:1px solid var(--gold)}
+.ai h2{display:flex;align-items:baseline;gap:0}.ai h2 span{color:var(--red)}
+.aibar{display:flex;gap:8px;align-items:center;background:rgba(255,255,255,.08);border:1px solid var(--gold);border-radius:999px;padding:4px;margin-top:12px}
+.aibar input[type=text]{border:0;background:none;min-height:44px}
+.aibar .plus{width:44px;padding:0;font-size:26px;line-height:1;flex:none;display:grid;place-items:center}
+.aibar .go{flex:none}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.chips span{font-size:13px;background:var(--soft);border:1px solid var(--line);border-radius:999px;padding:3px 6px 3px 12px;display:flex;align-items:center;gap:4px}.chips button{min-height:28px;height:28px;width:28px;padding:0;border:0;background:none;color:var(--ink)}
+.ans{white-space:pre-wrap;margin-top:14px;font-size:16px;line-height:1.6}
+.srcs{margin-top:10px;font-size:14px}.srcs a{display:block;margin-top:4px}
+.chkrow{border-top:1px solid var(--line);padding:10px 0}
+@media(max-width:820px){.hero{grid-template-columns:1fr}.cal div{min-height:48px}.cal em{display:none}.cal .has::after{content:"•";color:var(--red)}}
 </style>
-<p class="mute" id="boot">Loading your dashboard…</p>
+<div class="top"><span class="crumb" id="crumb">Shaw Global Advisory</span>
+<div class="srch"><form id="fSearch" role="search"><input id="q" type="search" placeholder="Search clients, notes, tasks or the web" aria-label="Search" autocomplete="off"><button aria-label="Search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M20 20l-4.8-4.8"/></svg></button></form><div class="sres" id="sres" hidden></div></div></div>
+<div id="view"><p class="mute">Loading your dashboard…</p></div>
+<div id="docHost" hidden><div class="row between" style="margin:18px 0 10px"><h2 id="docTitle" style="text-shadow:0 2px 10px rgba(0,0,0,.6)"></h2><a id="docOpen" class="pill" href="#" target="_blank" rel="noopener">Open full page</a></div><div id="docEmbed" style="height:78vh"><a id="docFallback" href="#">Open the document</a></div></div>
 </main>
 </div>
 <script>
@@ -113,22 +137,42 @@ const QUOTES=[
 ['A gracious woman retaineth honour.','Proverbs 11:16 (KJV)']];
 const PIE=['var(--acc)','var(--gold)','#7d5ba6','#4f6d8f','#c9a0a8','#8a8f6a','#d08c60','#9aa5b8'];
 
+
+const PALS={
+ cheetah:{name:'Cheetah gold',base:'#C99A55',spot:'#2B1607',rim:'#7A4A1C',bg2:'#B8874A'},
+ midnight:{name:'Midnight cheetah',base:'#13284F',spot:'#020A1C',rim:'#C6A463',bg2:'#0A1F44'},
+ rouge:{name:'Rouge cheetah',base:'#8E1224',spot:'#2A0309',rim:'#D9A35A',bg2:'#6E0C1B'},
+ champagne:{name:'Champagne cheetah',base:'#E3CC98',spot:'#3A230E',rim:'#A9844C',bg2:'#D9BE85'}};
+function cheetahURL(p){
+  const spots=[[18,22,9,7,20],[62,14,7,6,-30],[104,30,10,7,40],[148,18,6,5,10],[36,62,7,9,-15],[84,70,9,6,25],[130,64,8,7,-40],[170,82,6,8,15],[14,108,8,6,35],[58,112,10,7,-20],[102,118,7,7,0],[146,112,9,6,30],[30,154,7,8,-35],[76,160,8,6,10],[122,158,10,7,-25],[166,150,6,6,45],[190,40,5,4,0],[44,190,6,5,20],[150,190,7,5,-10],[96,192,5,6,30]];
+  const rings=[[84,70],[146,112],[36,62],[122,158]];
+  let g=spots.map(([x,y,rx,ry,a],i)=>i%3===0?`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" transform="rotate(${a} ${x} ${y})" fill="none" stroke="${p.spot}" stroke-width="4" stroke-dasharray="9 5"/>`:`<path d="M${x-rx} ${y} q${rx*.4} ${-ry*1.2} ${rx} ${-ry} q${rx*.9} ${ry*.2} ${rx} ${ry} q${-rx*.3} ${ry*1.1} ${-rx} ${ry} q${-rx*.8} ${-ry*.1} ${-rx} ${-ry}z" transform="rotate(${a} ${x} ${y})" fill="${p.spot}"/>`).join('');
+  g+=rings.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="3.5" fill="${p.rim}"/>`).join('');
+  const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200"><rect width="200" height="200" fill="${p.base}"/>${g}</svg>`;
+  return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
+}
+function applyPal(k){const p=PALS[k]||PALS.cheetah;document.body.style.backgroundImage=`radial-gradient(ellipse at top,rgba(0,0,0,0) 0%,rgba(10,31,68,.35) 100%),${cheetahURL(p)}`;document.body.style.backgroundSize='auto,200px 200px';document.body.style.backgroundColor=p.bg2}
 let db=null,user=null,cal=null,me=null,admin=false;
-const S={clients:[],tasks:[],progress:[],budget:[],goals:[],services:[],staff:[],settings:{},events:[],calErr:''};
+let sample=null,lim=null,aiFiles=[],aiCtl=null,aiState={q:'',text:'',sources:[],status:'',busy:false},folderOpen=null,docShown=null,embedApi=null,embedHandle=null;
+const S={folders:[],clients:[],tasks:[],progress:[],budget:[],goals:[],services:[],staff:[],settings:{},events:[],calErr:''};
 const loaded=new Set();
 let viewAs='all',clientTab='overview',currentClient=null,leadFilter='all';
-try{viewAs=localStorage.getItem('bs-view')||'all';const p=localStorage.getItem('bs-pal');if(p)document.documentElement.dataset.pal=p}catch(e){}
+let pal='cheetah';try{viewAs=localStorage.getItem('bs-view')||'all';pal=localStorage.getItem('bs-pal')||'cheetah'}catch(e){}
+if(!PALS[pal])pal='cheetah';applyPal(pal);
 
 const route=()=>(location.hash||'#home').slice(1);
 function render(){
+  const qi=document.getElementById('aiQ');if(qi)aiState.q=qi.value;
   const r=route();
   document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+r||(r.startsWith('c-')&&a.getAttribute('href')==='#clients')));
-  const m=$('#main');const keep=m.querySelector('style').outerHTML;
+  const m=$('#view');const names={home:'Home',planner:'Planner',strategy:'Strategic plan',clients:'Clients & partners',leads:'Leads',services:'Services',budget:'Budget',goals:'Purpose & goals',team:'Team',style:'Look & feel'};
+  $('#crumb').textContent='Shaw Global Advisory · '+(r.startsWith('c-')?'Client workspace':(names[r]||'Home'));
+  if(r!=='strategy')$('#docHost').hidden=true;
   let html='';
   if(!db) html+=`<div class="banner">Shared data is offline in this view. Open BeeSure on claude.ai while signed in to see and save your data.</div>`;
-  const views={home,planner,clients,leads,services,budget,goals,team,style};
+  const views={home,planner,strategy,clients,leads,services,budget,goals,team,style};
   html+=r.startsWith('c-')?clientPage(r.slice(2)):(views[r]||home)();
-  m.innerHTML=keep+html;
+  m.innerHTML='<div class="vh">'+html+'</div>';
   bindForms();
 }
 const mine=t=>viewAs==='all'||(t.owner||'').toLowerCase()===viewAs.toLowerCase();
@@ -145,7 +189,7 @@ function home(){
   const inc=S.budget.filter(b=>b.kind==='income').reduce((s,b)=>s+ +b.amount,0),exp=S.budget.filter(b=>b.kind==='expense').reduce((s,b)=>s+ +b.amount,0);
   const ev=S.events.filter(e=>(e.day||'')===today);
   const goalAvg=S.goals.length?Math.round(S.goals.reduce((s,g)=>s+(+g.pct||0),0)/S.goals.length):0;
-  return `<div class="hero"><div class="card"><p class="mute">${greet()}, ${esc(viewAs==='all'?'BeeBee':viewAs)}</p><h1>${todays.length?`${todays.length} thing${todays.length>1?'s':''} to move today`:'Your day is clear'}</h1>
+  return aiCard()+`<div class="hero"><div class="card lead"><p class="mute">${greet()}, ${esc(viewAs==='all'?'BeeBee':viewAs)}</p><h1>${todays.length?`${todays.length} thing${todays.length>1?'s':''} to move today`:'Your day is clear'}</h1>
   <ul class="list">${todays.slice(0,5).map(taskLi).join('')||'<li class="mute">Nothing due. Add a task in the planner.</li>'}</ul><p><a href="#planner">Open the planner →</a></p></div>${quoteCard()}</div>
   <div class="kpis">
   <div class="kpi"><b>${leadsOpen.length}</b><span>Open leads · ${money(pipe)} pipeline</span></div>
@@ -262,10 +306,107 @@ function team(){
 }
 
 function style(){
-  const pals=[['blush','Blush'],['champagne','Champagne'],['lavender','Lavender'],['noir','Noir rose']];const cur=document.documentElement.dataset.pal||'blush';
-  return `<h1>Look &amp; feel</h1><p class="mute">Choose a palette for this browser. Light or dark follows your Claude setting.</p><div class="grid sec">${pals.map(([k,n])=>`<button data-pal="${k}" class="card" style="height:auto;padding:20px;text-align:start;border-radius:20px;${cur===k?'outline:2px solid var(--acc)':''}"><h3>${n}</h3><span class="mute">${cur===k?'Current':'Use this palette'}</span></button>`).join('')}</div>`;
+  return `<h1>Look &amp; feel</h1><p class="mute">Choose the print behind your dashboard. Saved in this browser.</p><div class="grid sec">${Object.entries(PALS).map(([k,p])=>`<button data-pal="${k}" class="card" style="height:auto;min-height:150px;padding:20px;text-align:start;border-radius:22px;background-image:${cheetahURL(p)};background-size:120px;color:#fff;${pal===k?'outline:3px solid var(--red);outline-offset:3px':''}"><span style="background:rgba(10,31,68,.8);border:1px solid var(--gold);border-radius:14px;padding:10px 14px;display:inline-block"><h3 style="color:var(--gold)">${p.name}</h3><span class="mute">${pal===k?'Current':'Use this print'}</span></span></button>`).join('')}</div>`;
 }
 
+
+/* ---------- strategic plan ---------- */
+function strategy(){
+  const fs=S.folders.slice().sort((a,b)=>(a.order||99)-(b.order||99));
+  const f=fs.find(x=>x.id===folderOpen);
+  if(!f){$('#docHost').hidden=true;
+    return `<h1>Strategic plan</h1><p class="mute">Your 2027 strategy and its working documents, organized in folders. Open a folder, then a document to read it here.</p>
+    <div class="grid sec">${fs.map(x=>`<button class="card" data-folder="${esc(x.id)}" style="height:auto;text-align:start;border-radius:22px;padding:22px;color:var(--ink)"><svg viewBox="0 0 48 40" width="48" height="40" aria-hidden="true"><path d="M2 8a4 4 0 0 1 4-4h12l5 5h19a4 4 0 0 1 4 4v21a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4z" fill="#C6A463"/><path d="M2 14h44v20a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4z" fill="#E3C27E"/><rect x="6" y="18" width="14" height="3" rx="1.5" fill="#C8102E"/></svg><h3 style="margin-top:10px">${esc(x.name)}</h3><span class="mute">${(x.docs||[]).length} document${(x.docs||[]).length===1?'':'s'}${x.note?' · '+esc(x.note):''}</span></button>`).join('')||'<p class="mute">No folders yet.</p>'}</div>
+    ${admin||!db?`<form class="add card sec" id="fFolder"><input name="name" placeholder="New folder name" required><input name="note" placeholder="Short description"><button class="pri">Create folder</button></form>`:''}`;}
+  const docs=f.docs||[];
+  return `<p><button data-folder="">← All folders</button></p><h1>${esc(f.name)}</h1>${f.note?`<p class="mute">${esc(f.note)}</p>`:''}
+  <div class="grid sec">${docs.map((d,i)=>`<button class="card ${docShown===d.link?'lead':''}" data-doc="${i}" style="height:auto;text-align:start;border-radius:20px;padding:18px;color:var(--ink)"><h3>${esc(d.title)}</h3><span class="mute">${esc(d.kind||'Document')}${docShown===d.link?' · showing below':' · open here'}</span></button>`).join('')||'<p class="mute">This folder is empty.</p>'}</div>
+  ${admin||!db?`<form class="add card sec" id="fDoc"><input name="title" placeholder="Document title" required><input name="link" placeholder="claude.ai artifact link" required><input name="kind" placeholder="Type (doc, deck, design)"><button class="pri">Add to folder</button></form>`:''}`;
+}
+async function showDoc(d){
+  const host=$('#docHost');docShown=d.link;host.hidden=false;
+  $('#docTitle').textContent=d.title;const safe=/^https:\/\/claude\.ai\//.test(d.link)?d.link:'#';
+  $('#docOpen').href=safe;$('#docFallback').href=safe;
+  try{embedApi=embedApi||await claude.use('embed')}catch(e){embedApi=null}
+  if(!embedApi?.render)return;
+  try{if(embedHandle){await embedHandle.update({server:'Artifacts',tool:'render_artifact',input:{slug:d.link},theme:'dark'})}
+  else embedHandle=await embedApi.render($('#docEmbed'),{server:'Artifacts',tool:'render_artifact',input:{slug:d.link},theme:'dark'})}catch(e){}
+  host.scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+/* ---------- Ask BeeSure (AI) ---------- */
+function aiCard(){
+  const a=aiState;
+  return `<section class="card ai"><h2>Ask BeeSure<span>.</span></h2><p class="mute" style="margin:4px 0 0">Research companies, agencies, markets and regulations from credible public sources. Press + to attach a file for BeeSure to read.</p>
+  <form id="fAI"><div class="aibar"><button type="button" class="plus" id="aiPlus" aria-label="Attach files">+</button><input type="file" id="aiFile" multiple hidden accept=".txt,.csv,.md,.json,.html,.tsv,image/png,image/jpeg,image/webp,image/gif"><input type="text" id="aiQ" placeholder="e.g. Who are the top small-business contractors at the FDIC?" value="${esc(a.q)}" aria-label="Ask BeeSure"><button class="pri go" ${a.busy?'disabled':''}>${a.busy?'Thinking…':'Ask'}</button>${a.busy?'<button type="button" id="aiStop" class="red">Stop</button>':''}</div></form>
+  <div class="chips">${aiFiles.map((f,i)=>`<span>${esc(f.name)}<button type="button" data-rmfile="${i}" aria-label="Remove ${esc(f.name)}">×</button></span>`).join('')}</div>
+  ${aiFiles.length?'<p class="note">Web search is off while a file is attached, so your file stays private. BeeSure answers from the file and what it already knows.</p>':''}
+  <div class="ans" id="aiAns">${esc(a.text||a.status)}</div><div class="srcs" id="aiSrc">${srcLinks(a.sources)}</div></section>`;
+}
+const srcLinks=list=>(list||[]).filter(x=>/^https?:\/\//.test(x.url||'')).map(x=>`<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.title||x.url)}</a>`).join('');
+async function getSample(){if(sample===null){try{sample=await claude.use('sample')}catch(e){sample=false}}if(!sample)return null;if(!lim){try{lim=await sample.limits()}catch(e){lim={}}}return sample}
+const errCopy=c=>({not_granted:'BeeSure needs your permission to use Claude. Allow it when asked, or reload and try again.',rate_limited:'Too many requests right now. Try again in a minute.',refused:'Claude declined that request. Try rephrasing it.',session_expired:'Please sign in to Claude again.',image_rejected:'That image could not be read. Try a different file.',sampling_disabled:'Claude is not available for this account.'}[c]||'Something went wrong. Try again.');
+async function askAI(q){
+  const sm=await getSample();
+  if(!sm){aiState={...aiState,status:'Ask BeeSure works when you open this dashboard on claude.ai.'};render();return}
+  const imgs=[],texts=[];
+  for(const f of aiFiles){if(/^image\//.test(f.type)){if(lim?.images)imgs.push(f)}else{try{texts.push(`--- File: ${f.name} ---\n`+(await f.text()).slice(0,60000))}catch(e){}}}
+  const web=!aiFiles.length&&!!lim?.webSearch;
+  const prompt=`You are BeeSure, the research assistant for Shaw Global Advisory (SGA), a woman-owned consulting firm serving federal, state and private clients in regulatory compliance, program management, proposal development and financial literacy.
+Answer the question below. ${web?'Search the web and rely only on publicly available information from credible sources: government (.gov) and regulator sites, courts, official company or agency sites, established news organizations, and academic or research institutions. Do not rely on blogs, forums or anonymous sites.':'Use the attached files'+(texts.length||imgs.length?'':' (none attached)')+' and well-established public knowledge. Say clearly when something should be checked against a current source.'}
+Rules: be accurate and say "I could not confirm" rather than guess. Keep it under 250 words. Plain text only: short paragraphs, or lines starting with "- ". End with one line starting "Why it matters for SGA:".
+Question: ${q}
+${texts.join('\n\n')}`;
+  aiCtl=new AbortController();aiState={q,text:'',sources:[],status:'Thinking…',busy:true};render();
+  try{
+    const res=await sm(prompt,{webSearch:web,images:imgs.length?imgs:undefined,signal:aiCtl.signal,cache:false,onText:({text})=>{aiState.text=text;const el=$('#aiAns');if(el)el.textContent=text}});
+    aiState={q,text:res.text,sources:res.sources||[],status:'',busy:false};
+  }catch(e){aiState={q,text:e.text||'',sources:[],status:e.code==='cancelled'?'Stopped.':errCopy(e.code),busy:false}}
+  render();
+}
+
+/* ---------- search with double verification ---------- */
+let sQuery='',fact={state:'',answer:'',sources:[],checks:[]},factCtl=null;
+function localHits(q){
+  const t=q.toLowerCase(),has=v=>String(v||'').toLowerCase().includes(t),hits=[];
+  S.clients.forEach(c=>{const where=has(c.name)?'name':has(c.contact)?'contact':has(c.summary)?'summary':(c.notes||[]).some(n=>has(n.text))?'meeting notes':(c.services||[]).some(has)?'services':'';if(where)hits.push({k:KIND[c.kind]||'Company',t:c.name,s:'Match in '+where,h:'#c-'+c.id})});
+  S.tasks.filter(x=>has(x.title)||has(x.project)).forEach(x=>hits.push({k:'Task',t:x.title,s:fmtDate(x.date)+(x.owner?' · '+x.owner:''),h:'#planner'}));
+  S.services.filter(x=>has(x.name)||has(x.desc)).forEach(x=>hits.push({k:'Service',t:x.name,s:x.price||'',h:'#services'}));
+  S.goals.filter(x=>has(x.title)||has(x.why)).forEach(x=>hits.push({k:'Goal',t:x.title,s:(+x.pct||0)+'% complete',h:'#goals'}));
+  S.progress.filter(x=>has(x.text)).forEach(x=>hits.push({k:'Update',t:x.text,s:(x.who||'')+' · '+fmtDate(x.date),h:'#planner'}));
+  S.folders.forEach(f=>(f.docs||[]).filter(d=>has(d.title)).forEach(d=>hits.push({k:'Document',t:d.title,s:f.name,h:'#strategy'})));
+  return hits.slice(0,12);
+}
+function drawSearch(){
+  const box=$('#sres');if(!sQuery){box.hidden=true;return}
+  const hits=localHits(sQuery);const vc=v=>v==='Verified'?'ok':v==='Disputed'?'no':'mid';
+  box.hidden=false;
+  box.innerHTML=`<div class="row between"><h3>In your dashboard</h3><button type="button" id="sClose" aria-label="Close search" style="min-height:36px;padding:0 12px">×</button></div>
+  <ul class="list">${hits.map(h=>`<li><span class="pill">${esc(h.k)}</span><a href="${esc(h.h)}" data-close="1" style="flex:1">${esc(h.t)}<br><span class="mute">${esc(h.s)}</span></a></li>`).join('')||'<li class="mute">No matches in your dashboard.</li>'}</ul>
+  <div style="margin-top:14px;border-top:1px solid var(--gold);padding-top:12px"><div class="row between"><h3>On the web, fact-checked</h3><button type="button" class="red" id="sWeb" ${fact.state==='first'||fact.state==='second'?'disabled':''}>Fact-check on the web</button></div>
+  <p class="note">Two separate passes: BeeSure finds the answer from credible sources, then checks each claim against at least two other sources. Don't include private client details in a web search.</p>
+  ${fact.state==='first'?'<p class="mute">Pass 1 of 2: finding the answer…</p>':''}${fact.state==='second'?'<p class="mute">Pass 2 of 2: verifying each claim…</p>':''}${fact.state==='error'?`<p class="mute">${esc(fact.error)}</p>`:''}
+  ${fact.answer?`<p style="white-space:pre-wrap;margin:10px 0">${esc(fact.answer)}</p><div class="srcs">${srcLinks(fact.sources)}</div>`:''}
+  ${fact.checks.length?`<h3 style="margin-top:12px">Verification</h3>${fact.checks.map(c=>`<div class="chkrow"><span class="pill ${vc(c.verdict)}">${esc(c.verdict||'Unverified')}</span> ${esc(c.claim)}${c.note?`<div class="note">${esc(c.note)}</div>`:''}<div class="srcs">${srcLinks(c.sources)}</div></div>`).join('')}`:''}</div>`;
+}
+async function factCheck(q){
+  const sm=await getSample();
+  if(!sm||!lim?.webSearch){fact={state:'error',error:'Web fact-checking works when you open this dashboard on claude.ai, on an account with web search.',answer:'',sources:[],checks:[]};drawSearch();return}
+  factCtl?.abort();factCtl=new AbortController();
+  fact={state:'first',answer:'',sources:[],checks:[]};drawSearch();
+  try{
+    const one=await sm.json(`Research this question using only credible public sources (government and regulator sites, courts, official organization sites, established news organizations, academic institutions). Question: ${q}
+Reply with only JSON: {"answer": "plain-text answer under 150 words", "claims": [{"claim": "one checkable factual statement from your answer", "url": "https source", "title": "source title"}]}. Give 2 to 5 claims.`,{webSearch:true,signal:factCtl.signal,cache:false});
+    const claims=(Array.isArray(one?.claims)?one.claims:[]).slice(0,5).map(c=>({claim:String(c.claim||''),url:String(c.url||''),title:String(c.title||'')})).filter(c=>c.claim);
+    fact={state:'second',answer:String(one?.answer||''),sources:claims.map(c=>({url:c.url,title:c.title})),checks:[]};drawSearch();
+    const two=await sm.json(`You are an independent fact-checker. For each claim below, search the web and confirm or refute it using at least two credible sources that are independent of each other and different from the source already given. Prefer primary sources (government, regulators, official records).
+Claims: ${JSON.stringify(claims)}
+Reply with only JSON: {"checks": [{"claim": "the claim", "verdict": "Verified" | "Partly verified" | "Disputed" | "Unverified", "note": "one sentence on what the sources say", "sources": [{"url": "https link", "title": "title"}]}]}`,{webSearch:true,signal:factCtl.signal,cache:false});
+    fact.checks=(Array.isArray(two?.checks)?two.checks:[]).map(c=>({claim:String(c.claim||''),verdict:String(c.verdict||'Unverified'),note:String(c.note||''),sources:Array.isArray(c.sources)?c.sources.map(x=>({url:String(x?.url||''),title:String(x?.title||'')})):[]}));
+    fact.state='done';
+  }catch(e){fact={...fact,state:'error',error:e.code==='cancelled'?'Stopped.':errCopy(e.code)}}
+  drawSearch();
+}
 /* ---------- actions ---------- */
 async function put(path,data){if(!db){flash('Saving needs BeeSure open on claude.ai.');return}try{await db.doc(path).set(data)}catch(e){flash('Could not save: '+(e.code||e.message||'error'))}}
 async function patch(path,data){if(!db){flash('Saving needs BeeSure open on claude.ai.');return}try{await db.doc(path).update(data)}catch(e){flash('Could not save: '+(e.code||e.message||'error'))}}
@@ -282,6 +423,10 @@ function bindForms(){
   on('#fPurp',v=>put('settings/main',{...S.settings,purpose:v.purpose}));
   on('#fGoal',v=>put('goals/'+uid(),{...v,pct:0}));
   on('#fStaff',v=>put('staff/'+uid(),v));
+  on('#fFolder',v=>put('folders/'+uid(),{...v,order:(S.folders.length+1),docs:[]}));
+  const fo=S.folders.find(x=>x.id===folderOpen);
+  on('#fDoc',v=>{if(!/^https:\/\/claude\.ai\//.test(v.link)){flash('Use a claude.ai artifact link.');return}if(fo)patch('folders/'+fo.id,{docs:[...(fo.docs||[]),v]})});
+  const fa=$('#fAI');if(fa)fa.onsubmit=e=>{e.preventDefault();const q=$('#aiQ').value.trim();if(q&&!aiState.busy)askAI(q)};
   const c=currentClient;
   if(c){
     on('#fSum',v=>patch('clients/'+c.id,{summary:v.summary,touched:today}));
@@ -290,25 +435,37 @@ function bindForms(){
   }
 }
 document.addEventListener('click',e=>{
+  if(e.target.closest('[data-close]')){sQuery='';drawSearch()}
   const t=e.target.closest('button,input');if(!t)return;
   if(t.id==='prevM'){calMonth.setMonth(calMonth.getMonth()-1);loadCal();render()}
   if(t.id==='nextM'){calMonth.setMonth(calMonth.getMonth()+1);loadCal();render()}
   if(t.id==='todayM'){calMonth=new Date();calMonth.setDate(1);loadCal();render()}
   if(t.dataset.ctab){clientTab=t.dataset.ctab;render()}
+  if('folder' in t.dataset){folderOpen=t.dataset.folder||null;docShown=null;render()}
+  if(t.dataset.doc){const f=S.folders.find(x=>x.id===folderOpen);const d=f&&(f.docs||[])[+t.dataset.doc];if(d){render();showDoc(d)}}
+  if(t.id==='aiPlus')$('#aiFile').click();
+  if(t.id==='aiStop')aiCtl?.abort();
+  if(t.dataset.rmfile){aiFiles.splice(+t.dataset.rmfile,1);render()}
+  if(t.id==='sWeb'&&sQuery)factCheck(sQuery);
+  if(t.id==='sClose'){sQuery='';$('#q').value='';drawSearch()}
   if(t.dataset.lf){leadFilter=t.dataset.lf;render()}
   if(t.dataset.as){setView(t.dataset.as);location.hash='#home'}
-  if(t.dataset.pal){document.documentElement.dataset.pal=t.dataset.pal;try{localStorage.setItem('bs-pal',t.dataset.pal)}catch(e){}render()}
+  if(t.dataset.pal){pal=t.dataset.pal;applyPal(pal);try{localStorage.setItem('bs-pal',pal)}catch(e){}render()}
   if(t.dataset.del&&currentClient){const[k,i]=t.dataset.del.split(':');const a=[...(currentClient[k]||[])];a.splice(+i,1);patch('clients/'+currentClient.id,{[k]:a})}
   if(t.dataset.task){const k=S.tasks.find(x=>x.id===t.dataset.task);if(k)patch('tasks/'+k.id,{done:t.checked,doneOn:t.checked?today:''})}
 });
 document.addEventListener('change',e=>{
   const t=e.target;
   if(t.id==='viewAs')setView(t.value);
+  if(t.id==='aiFile'){const max=lim?.images?.maxCount||5;aiFiles=[...aiFiles,...t.files].slice(0,max);aiState.q=$('#aiQ')?.value||aiState.q;render()}
   if(t.dataset.goal)patch('goals/'+t.dataset.goal,{pct:+t.value});
   if(t.dataset.pct&&currentClient){const a=(currentClient.projects||[]).map(p=>({...p}));a[+t.dataset.pct].pct=+t.value;patch('clients/'+currentClient.id,{projects:a})}
 });
 function setView(v){viewAs=v;try{localStorage.setItem('bs-view',v)}catch(e){}fillWho();render()}
 function fillWho(){$('#viewAs').innerHTML=`<option value="all">Everyone</option>`+S.staff.map(s=>`<option ${s.name===viewAs?'selected':''}>${esc(s.name)}</option>`).join('')}
+$('#fSearch').onsubmit=e=>{e.preventDefault();sQuery=$('#q').value.trim();fact={state:'',answer:'',sources:[],checks:[]};drawSearch()};
+$('#q').addEventListener('input',e=>{if(!e.target.value.trim()){sQuery='';drawSearch()}});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&sQuery){sQuery='';drawSearch()}});
 addEventListener('hashchange',()=>{if(!route().startsWith('c-'))currentClient=null;else clientTab='overview';render();scrollTo(0,0)});
 
 /* ---------- data ---------- */
@@ -337,7 +494,7 @@ render();
   try{db=await claude.use('db')}catch(e){db=null}
   try{user=await claude.use('user')}catch(e){user=null}
   try{admin=db?((await user?.canEdit())??false):true}catch(e){admin=false}
-  if(db){['clients','tasks','progress','goals','services','staff'].forEach(sub);if(admin)sub('budget');db.doc('settings/main').onSnapshot(s=>{S.settings=s.exists?s.data():{};schedule()},()=>{})}
+  if(db){['folders','clients','tasks','progress','goals','services','staff'].forEach(sub);if(admin)sub('budget');db.doc('settings/main').onSnapshot(s=>{S.settings=s.exists?s.data():{};schedule()},()=>{})}
   try{cal=await claude.use('mcp')}catch(e){cal=null}
   loadCal();render();
 })();
