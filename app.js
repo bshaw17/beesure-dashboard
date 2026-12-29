@@ -47,7 +47,7 @@ function render(){
   normDates();
   const r=route();
   document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+r||(r.startsWith('c-')&&a.getAttribute('href')===(S.clients.find(x=>x.id===r.slice(2))&&isPartner(S.clients.find(x=>x.id===r.slice(2)))&&!isClientSide(S.clients.find(x=>x.id===r.slice(2)))?'#partners':'#clients'))));
-  const m=$('#view');const names={home:'Home',planner:'Planner',strategy:'Strategic plan',proposals:'Proposal library',contacts:'Contacts',partners:'Partners',clients:'Clients',clients:'Clients & partners',leads:'Leads',services:'Services',budget:'Budget',goals:'Purpose & goals',team:'Team',updates:'Dashboard updates',style:'Look & feel'};
+  const m=$('#view');const names={home:'Home',planner:'Planner',strategy:'Strategic plan',proposals:'Proposal library',contacts:'Contacts',partners:'Partners',clients:'Clients',clients:'Clients & partners',leads:'Leads',services:'Services',budget:'Budget',goals:'Purpose & goals',team:'Team',updates:'Latest updates',style:'Look & feel'};
   $('#crumb').textContent='Shaw Global Advisory · '+(r.startsWith('c-')?(currentClient?currentClient.name:'Firm profile'):(names[r]||'Home'));
   if(r!=='strategy'&&r!=='proposals')$('#docHost').hidden=true;
   let html='';
@@ -219,14 +219,15 @@ let updLoaded=false,updBusy=false;
 async function loadUpdates(){if(updBusy)return;updBusy=true;try{const j=await api(`${SHEETS}/${CFG.sheetId}/values/Updates?valueRenderOption=UNFORMATTED_VALUE`);const v=j.values||[];const h=(v[0]||[]).map(String);S.updates=v.slice(1).map(r=>{const o={};h.forEach((k,i)=>o[k]=r[i]??'');return o}).filter(o=>String(o.id||'')).map(o=>({...o,date:serial(o.date)})).sort((a,b)=>String(b.date).localeCompare(String(a.date))||(+b.ts||0)-(+a.ts||0));S.updErr=''}catch(e){S.updErr='Could not load dashboard updates: '+e.message}updLoaded=true;updBusy=false;render()}
 async function addUpdate(o){try{await api(`${SHEETS}/${CFG.sheetId}/values/Updates!A1:append?valueInputOption=RAW&insertDataOption=INSERT_ROWS`,{method:'POST',body:JSON.stringify({values:[[o.id,o.date,o.ts,o.title,o.detail||'',o.kind,o.status,o.who||'BeeBee']]})});updLoaded=false;loadUpdates()}catch(e){flash('Could not save: '+e.message)}}
 function updates(){
-  if(!updLoaded){loadUpdates();return `<h1>Dashboard updates</h1><p class="mute">Loading…</p>`}
+  if(!updLoaded){loadUpdates();return `<h1>Latest updates</h1><p class="mute">Loading…</p>`}
   const req=S.updates.filter(u=>u.kind==='Request'&&u.status!=='Done'),log=S.updates.filter(u=>!(u.kind==='Request'&&u.status!=='Done'));
   const li=u=>`<li><span class="pill">${esc(fmtDate(u.date))}</span><span style="flex:1"><b>${esc(u.title)}</b>${u.detail?`<br><span class="mute">${esc(u.detail)}</span>`:''}<br><span class="mute" style="font-size:13px">${esc(u.kind||'Change')} · ${esc(u.who||'BeeSure')}${u.status?' · '+esc(u.status):''}</span></span></li>`;
-  return `<h1>Dashboard updates</h1><p class="mute">What changed on BeeSure and what you've asked for next. To change colors, use Look &amp; feel.</p>
+  return `<h1>Latest updates</h1><p class="mute">Every update in one place: progress from BeeSure, Blossom, BeeBee and the team, dashboard changes, and your change requests. To change colors, use Look &amp; feel.</p>
   ${S.updErr?`<div class="banner">${esc(S.updErr)}</div>`:''}
+  <div class="card sec"><div class="row between"><h2>Progress updates</h2><a href="#planner" class="mute">Post one in the Planner</a></div><ul class="list">${S.progress.map(progLi).join('')||'<li class="mute">No updates yet.</li>'}</ul></div>
   <div class="card sec"><h2>Request a change</h2><p class="mute">Describe a new tab, field or fix. BeeSure picks up open requests from here.</p><form class="add" id="fUpd"><input name="title" placeholder="What should change?" required><input name="detail" placeholder="Details (optional)"><button class="pri">Add request</button></form>
   <ul class="list">${req.map(li).join('')||'<li class="mute">No open requests.</li>'}</ul></div>
-  <div class="card sec"><h2>Change log</h2><ul class="list">${log.map(li).join('')||'<li class="mute">No updates yet.</li>'}</ul></div>`;
+  <div class="card sec"><h2>Dashboard changes</h2><ul class="list">${log.map(li).join('')||'<li class="mute">No updates yet.</li>'}</ul></div>`;
 }
 
 function style(){
