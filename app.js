@@ -29,7 +29,7 @@ function applyPal(k){if(k==='navy')delete document.documentElement.dataset.pal;e
 let signedIn=false,admin=true,cal=null,me='';
 const CFG=window.BEESURE||{};
 let folderOpen=null,docShown=null,embedApi=null,embedHandle=null;
-const S={contacts:[],folders:[],clients:[],tasks:[],progress:[],budget:[],goals:[],services:[],staff:[],settings:{},events:[],calErr:''};
+const S={updates:[],contacts:[],folders:[],clients:[],tasks:[],progress:[],budget:[],goals:[],services:[],staff:[],settings:{},events:[],calErr:''};
 const loaded=new Set();
 let viewAs='all',clientTab='overview',currentClient=null,leadFilter='all';
 let pal='navy';try{viewAs=localStorage.getItem('bs-view')||'all';pal=localStorage.getItem('bs-pal')||'navy'}catch(e){}
@@ -47,13 +47,13 @@ function render(){
   normDates();
   const r=route();
   document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+r||(r.startsWith('c-')&&a.getAttribute('href')===(S.clients.find(x=>x.id===r.slice(2))&&isPartner(S.clients.find(x=>x.id===r.slice(2)))&&!isClientSide(S.clients.find(x=>x.id===r.slice(2)))?'#partners':'#clients'))));
-  const m=$('#view');const names={home:'Home',planner:'Planner',strategy:'Strategic plan',proposals:'Proposal library',contacts:'Contacts',partners:'Partners',clients:'Clients',clients:'Clients & partners',leads:'Leads',services:'Services',budget:'Budget',goals:'Purpose & goals',team:'Team',style:'Look & feel'};
+  const m=$('#view');const names={home:'Home',planner:'Planner',strategy:'Strategic plan',proposals:'Proposal library',contacts:'Contacts',partners:'Partners',clients:'Clients',clients:'Clients & partners',leads:'Leads',services:'Services',budget:'Budget',goals:'Purpose & goals',team:'Team',updates:'Dashboard updates',style:'Look & feel'};
   $('#crumb').textContent='Shaw Global Advisory · '+(r.startsWith('c-')?(currentClient?currentClient.name:'Firm profile'):(names[r]||'Home'));
   if(r!=='strategy'&&r!=='proposals')$('#docHost').hidden=true;
   let html='';
   if(!signedIn){m.innerHTML=signInView();return}
   if(S.loadErr) html+=`<div class="banner">${esc(S.loadErr)}</div>`;
-  const views={home,planner,strategy,proposals,contacts,partners,clients,leads,services,budget,goals,team,style};
+  const views={home,planner,strategy,proposals,contacts,partners,clients,leads,services,budget,goals,team,updates,style};
   html+=r.startsWith('c-')?clientPage(r.slice(2)):(views[r]||home)();
   m.innerHTML='<div class="vh">'+html+'</div>';
 
@@ -215,6 +215,21 @@ function team(){
   <form class="add card sec" id="fStaff"><input name="name" placeholder="Name" required><input name="role" placeholder="Role"><button class="pri">Add team member</button></form>`;
 }
 
+/* ---------- dashboard updates (kept separate from Look & feel) ---------- */
+let updLoaded=false,updBusy=false;
+async function loadUpdates(){if(updBusy)return;updBusy=true;try{const j=await api(`${SHEETS}/${CFG.sheetId}/values/Updates?valueRenderOption=UNFORMATTED_VALUE`);const v=j.values||[];const h=(v[0]||[]).map(String);S.updates=v.slice(1).map(r=>{const o={};h.forEach((k,i)=>o[k]=r[i]??'');return o}).filter(o=>String(o.id||'')).map(o=>({...o,date:serial(o.date)})).sort((a,b)=>String(b.date).localeCompare(String(a.date))||(+b.ts||0)-(+a.ts||0));S.updErr=''}catch(e){S.updErr='Could not load dashboard updates: '+e.message}updLoaded=true;updBusy=false;render()}
+async function addUpdate(o){try{await api(`${SHEETS}/${CFG.sheetId}/values/Updates!A1:append?valueInputOption=RAW&insertDataOption=INSERT_ROWS`,{method:'POST',body:JSON.stringify({values:[[o.id,o.date,o.ts,o.title,o.detail||'',o.kind,o.status,o.who||'BeeBee']]})});updLoaded=false;loadUpdates()}catch(e){flash('Could not save: '+e.message)}}
+function updates(){
+  if(!updLoaded){loadUpdates();return `<h1>Dashboard updates</h1><p class="mute">Loading…</p>`}
+  const req=S.updates.filter(u=>u.kind==='Request'&&u.status!=='Done'),log=S.updates.filter(u=>!(u.kind==='Request'&&u.status!=='Done'));
+  const li=u=>`<li><span class="pill">${esc(fmtDate(u.date))}</span><span style="flex:1"><b>${esc(u.title)}</b>${u.detail?`<br><span class="mute">${esc(u.detail)}</span>`:''}<br><span class="mute" style="font-size:13px">${esc(u.kind||'Change')} · ${esc(u.who||'BeeSure')}${u.status?' · '+esc(u.status):''}</span></span></li>`;
+  return `<h1>Dashboard updates</h1><p class="mute">What changed on BeeSure and what you've asked for next. To change colors, use Look &amp; feel.</p>
+  ${S.updErr?`<div class="banner">${esc(S.updErr)}</div>`:''}
+  <div class="card sec"><h2>Request a change</h2><p class="mute">Describe a new tab, field or fix. BeeSure picks up open requests from here.</p><form class="add" id="fUpd"><input name="title" placeholder="What should change?" required><input name="detail" placeholder="Details (optional)"><button class="pri">Add request</button></form>
+  <ul class="list">${req.map(li).join('')||'<li class="mute">No open requests.</li>'}</ul></div>
+  <div class="card sec"><h2>Change log</h2><ul class="list">${log.map(li).join('')||'<li class="mute">No updates yet.</li>'}</ul></div>`;
+}
+
 function style(){
   return `<h1>Look &amp; feel</h1><p class="mute">Choose your house colors. Light or dark follows your Claude setting.</p><div class="grid sec">${Object.entries(PALS).map(([k,p])=>`<button data-pal="${k}" class="card" style="height:auto;padding:0;text-align:start;overflow:hidden;${pal===k?'border-color:var(--brass);box-shadow:inset 0 0 0 2px var(--brass)':''}"><div style="display:flex;height:90px">${p.c.map(c=>`<span style="flex:1;background:${c}"></span>`).join('')}</div><div style="padding:16px 18px"><h3>${p.name}</h3><span class="mute">${pal===k?'Current':'Use these colors'}</span></div></button>`).join('')}</div>`;
 }
@@ -302,6 +317,7 @@ const fd=f=>Object.fromEntries(new FormData(f));
 function bindForms(){
   const on=(id,fn)=>{const f=$(id);if(f)f.onsubmit=e=>{e.preventDefault();fn(fd(f),f)}};
   on('#fTask',v=>put('tasks/'+uid(),{...v,done:false,created:today}));
+  on('#fUpd',v=>addUpdate({id:'u'+uid(),date:today,ts:Date.now(),title:v.title,detail:v.detail,kind:'Request',status:'Open',who:'BeeBee'}));
   on('#fProg',v=>put('progress/'+uid(),{...v,date:today,ts:Date.now()}));
   on('#fClient',v=>put('clients/'+uid(),{...v,stage:v.kind==='partner'?'Active partner':'Inquiry',summary:'',services:[],assessment:[],projects:[],deliverables:[],notes:[],feedback:[],touched:today}));
   on('#fSvc',v=>put('services/'+uid(),v));
