@@ -83,7 +83,6 @@ function home(){
   <div class="kpi"><b>${goalAvg}%</b><span>Average goal progress</span></div></div>
   <div class="grid">
   <div class="card"><div class="row between"><h3>Today on the calendar</h3><a href="#planner" class="mute">Month view</a></div>${calStatus()}<ul class="list">${ev.map(e=>`<li><span class="pill">${esc(e.time)}</span><span>${esc(e.title)}</span></li>`).join('')||'<li class="mute">No events today.</li>'}</ul></div>
-  <div class="card"><div class="row between"><h3>Latest updates</h3><a href="#planner" class="mute">All</a></div><ul class="list">${S.progress.slice(0,5).map(progLi).join('')||'<li class="mute">No updates yet.</li>'}</ul></div>
   <div class="card"><div class="row between"><h3>Next steps with clients</h3><a href="#clients" class="mute">All</a></div><ul class="list">${S.clients.filter(c=>c.nextAction).sort((a,b)=>(a.nextDate||'9').localeCompare(b.nextDate||'9')).slice(0,5).map(c=>`<li><span class="pill">${esc(fmtDate(c.nextDate)||'Open')}</span><span><a href="#c-${esc(c.id)}">${esc(c.name)}</a>: ${esc(c.nextAction)}</span></li>`).join('')||'<li class="mute">None yet.</li>'}</ul></div>
   <div class="card"><div class="row between"><h3>Goals</h3><a href="#goals" class="mute">All</a></div>${S.goals.slice(0,4).map(goalBar).join('')||'<p class="mute">No goals yet.</p>'}</div>
   </div>`;
