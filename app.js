@@ -8,19 +8,44 @@ const today=ymd(new Date());
 const uid=()=>Math.random().toString(36).slice(2,10);
 const fmtDate=s=>{if(!s)return'';const[y,m,d]=s.split('-');return new Date(y,m-1,d).toLocaleDateString(undefined,{month:'short',day:'numeric'})};
 
+const SCRIPTURES=[
+["Commit thy works unto the Lord, and thy thoughts shall be established.", "Proverbs 16:3 (KJV)"],
+["Strength and honour are her clothing; and she shall rejoice in time to come.", "Proverbs 31:25 (KJV)"],
+["We give thee thanks, O Lord God Almighty, which art, and wast, and art to come.", "Revelation 11:17 (KJV)"],
+["Write the vision, and make it plain.", "Habakkuk 2:2 (KJV)"],
+["For I know the thoughts that I think toward you, saith the Lord, thoughts of peace, and not of evil, to give you an expected end.", "Jeremiah 29:11 (KJV)"],
+["I can do all things through Christ which strengtheneth me.", "Philippians 4:13 (KJV)"],
+["Seest thou a man diligent in his business? he shall stand before kings.", "Proverbs 22:29 (KJV)"],
+["Have not I commanded thee? Be strong and of a good courage; be not afraid, neither be thou dismayed: for the Lord thy God is with thee whithersoever thou goest.", "Joshua 1:9 (KJV)"],
+["God is in the midst of her; she shall not be moved: God shall help her, and that right early.", "Psalm 46:5 (KJV)"],
+["Trust in the Lord with all thine heart; and lean not unto thine own understanding.", "Proverbs 3:5 (KJV)"],
+["In all thy ways acknowledge him, and he shall direct thy paths.", "Proverbs 3:6 (KJV)"],
+["And let us not be weary in well doing: for in due season we shall reap, if we faint not.", "Galatians 6:9 (KJV)"],
+["A man’s gift maketh room for him, and bringeth him before great men.", "Proverbs 18:16 (KJV)"],
+["But they that wait upon the Lord shall renew their strength; they shall mount up with wings as eagles; they shall run, and not be weary; and they shall walk, and not faint.", "Isaiah 40:31 (KJV)"],
+["And whatsoever ye do, do it heartily, as to the Lord, and not unto men.", "Colossians 3:23 (KJV)"],
+["She openeth her mouth with wisdom; and in her tongue is the law of kindness.", "Proverbs 31:26 (KJV)"],
+["And let the beauty of the Lord our God be upon us: and establish thou the work of our hands upon us; yea, the work of our hands establish thou it.", "Psalm 90:17 (KJV)"],
+["For God hath not given us the spirit of fear; but of power, and of love, and of a sound mind.", "2 Timothy 1:7 (KJV)"],
+["Where no counsel is, the people fall: but in the multitude of counsellors there is safety.", "Proverbs 11:14 (KJV)"],
+["But seek ye first the kingdom of God, and his righteousness; and all these things shall be added unto you.", "Matthew 6:33 (KJV)"],
+["Fear thou not; for I am with thee: be not dismayed; for I am thy God: I will strengthen thee; yea, I will help thee; yea, I will uphold thee with the right hand of my righteousness.", "Isaiah 41:10 (KJV)"],
+["The thoughts of the diligent tend only to plenteousness.", "Proverbs 21:5 (KJV)"],
+["If any of you lack wisdom, let him ask of God, that giveth to all men liberally, and upbraideth not; and it shall be given him.", "James 1:5 (KJV)"],
+["Delight thyself also in the Lord; and he shall give thee the desires of thine heart.", "Psalm 37:4 (KJV)"],
+["But thou shalt remember the Lord thy God: for it is he that giveth thee power to get wealth.", "Deuteronomy 8:18 (KJV)"],
+["A gracious woman retaineth honour.", "Proverbs 11:16 (KJV)"],
+["And we know that all things work together for good to them that love God, to them who are the called according to his purpose.", "Romans 8:28 (KJV)"],
+["Now faith is the substance of things hoped for, the evidence of things not seen.", "Hebrews 11:1 (KJV)"],
+["This is the day which the Lord hath made; we will rejoice and be glad in it.", "Psalm 118:24 (KJV)"],
+["The God of heaven, he will prosper us; therefore we his servants will arise and build.", "Nehemiah 2:20 (KJV)"]];
 const QUOTES=[
-['She is clothed with strength and honour; and she shall rejoice in time to come.','Proverbs 31:25 (KJV)'],
-['Commit thy works unto the Lord, and thy thoughts shall be established.','Proverbs 16:3 (KJV)'],
-['We give thee thanks, O Lord God Almighty, which art, and wast, and art to come.','Revelation 11:17 (KJV)'],
-['Well-kept, well-educated, well-mannered. Show up as all three today.','BeeSure'],
-['Your experience is the selling point. Lead with it.','BeeSure'],
-['One partner, one proposal, one step closer.','BeeSure'],
-['Quiet confidence closes more deals than loud ambition.','BeeSure'],
-['The plans of the diligent lead surely to plenty.','Proverbs 21:5 (paraphrase)'],
-['Build the room you want to be invited into.','BeeSure'],
-['Progress over perfection, every single day.','BeeSure'],
-['Write the vision, and make it plain.','Habakkuk 2:2 (KJV)'],
-['A gracious woman retaineth honour.','Proverbs 11:16 (KJV)']];
+["Well-kept, well-educated, well-mannered. Show up as all three today.", "BeeSure"],
+["Your experience is the selling point. Lead with it.", "BeeSure"],
+["One partner, one proposal, one step closer.", "BeeSure"],
+["Quiet confidence closes more deals than loud ambition.", "BeeSure"],
+["Build the room you want to be invited into.", "BeeSure"],
+["Progress over perfection, every single day.", "BeeSure"]];
 const PIE=['var(--acc)','var(--gold)','#7d5ba6','#4f6d8f','#c9a0a8','#8a8f6a','#d08c60','#9aa5b8'];
 
 
@@ -62,8 +87,10 @@ function render(){
 const mine=t=>viewAs==='all'||(t.owner||'').toLowerCase()===viewAs.toLowerCase();
 const staffOpts=sel=>`<option value="">Owner</option>`+S.staff.map(s=>`<option ${s.name===sel?'selected':''}>${esc(s.name)}</option>`).join('');
 
-function quoteCard(){const d=new Date();const i=(d.getFullYear()*372+d.getMonth()*31+d.getDate())%QUOTES.length;const[q,a]=QUOTES[i];
-  return `<div class="quote"><small>Today's motivation · ${d.toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'})}</small><p>${esc(q)}</p><small>${esc(a)}</small></div>`}
+/* Alternates daily: a King James scripture one day, a BeeSure quote the next. */
+function dailyWord(d){const n=Math.round(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5),h=Math.floor(n/2);return n%2===0?["Today's scripture",...SCRIPTURES[h%SCRIPTURES.length]]:["Today's motivation",...QUOTES[h%QUOTES.length]]}
+function quoteCard(){const d=new Date();const[k,q,a]=dailyWord(d);
+  return `<div class="quote"><small>${k} · ${d.toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'})}</small><p>${esc(q)}</p><small>${esc(a)}</small></div>`}
 
 function home(){
   const open=S.tasks.filter(t=>!t.done&&mine(t));
